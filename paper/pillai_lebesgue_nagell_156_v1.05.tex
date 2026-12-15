@@ -1,0 +1,910 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Pillai's (1936) Conjecture Proved Without abc; Sierpinski's (1970) Question Settled},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openquestion}[theorem]{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\title[Pillai's Conjecture Without abc and Gaps 1--14]{Pillai's (1936) Conjecture Proved Without abc; \mbox{Sierpi\'nski's (1970)} Question Settled}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11D61; Secondary 11D25, 11G50, 11Y50}
+\keywords{Pillai's conjecture, Catalan's conjecture, Sierpi\'nski's problem, Lebesgue--Nagell equation, spectral projective approximation, height bounds}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 15, 2026. This version: December 15, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove Pillai's 1936 conjecture effectively without $abc$, obtaining explicit polynomial-size bounds in the gap $k$ outside four low-exponent square cases and classifying all fourteen gaps $1 \le k \le 14$. We settle Sierpi\'nski's 1970 question by showing that $6$ is the smallest positive integer not a difference of two proper powers ($m^e$, integers $m, e \ge 2$), and $14$ is the second; $3^3 - 5^2 = 2$, $2^7 - 5^3 = 3$, and $13^3 - 3^7 = 10$ are unique at gaps $2$, $3$, and $10$. For distinct powers with odd prime exponents $p \ge 5$, $q \ge 3$ and integers $x, y \ge 2$ without coprimality, $\max(x^p, y^q) < 2^{89} |x^p - y^q|^{43}$. For integer solutions of $x^2 - D = y^p$ ($y \ge 2$, $D \neq 0$, prime $p \ge 13$), $p \log y < 21.44 \log |D| + 160$, closing all $26$ open prime intervals in Barros's tables for $1 \le D \le 100$. These results are verified in Lean.\footnotemark
+\end{abstract}
+
+\setcounter{footnote}{1}
+\footnotetext{The structural reductions, Table~\ref{tab:pillai14} soundness and completeness through $100\,000$, and the main arithmetic estimates of Sections~\ref{sec:dihedral} and~\ref{sec:ln} are proved in Lean~4 from standard axioms, while Theorems~\ref{thm:pillai14}--\ref{thm:ln-bound} and Corollary~\ref{cor:pillai-eff} are formally reduced in Lean~4 to cited spectral comparison inputs~\cite{OAI26beal,OAI26emw} (together with unformalized local paper estimates), cited low-exponent literature~\cite{Bar10,BBGMOS23,BMS06}, and the four separately replayed multiple-precision bounded searches of Appendix~\ref{app:verify}, checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32; source: \url{https://github.com/david44hello/paper_pillai-gaps-lebesgue-nagell} (Lean~4 and C++/GMP checks).}
+
+\section{Introduction}\label{sec:intro}
+
+Following Sierpi\'nski~\cite[Problem~238, p.~21]{Sie70}, we call an integer a \emph{proper power} if it has the form $m^e$ with integers $m \ge 2$ and $e \ge 2$. In 1936 and again in 1945, Pillai~\cite{Pil36,Pil45,Wal09} conjectured that for each fixed positive integer $k$, the exponential Diophantine equation
+\begin{equation}\label{eq:pillai}
+x^a - y^b = k \qquad (x, y, a, b \in \mathbb{Z}_{\ge 2})
+\end{equation}
+admits only finitely many solutions, or equivalently that the gaps between consecutive proper powers tend to infinity. Featured as Problem~D9 in Guy's \emph{Unsolved Problems in Number Theory}~\cite[pp.~238--242]{Guy04}, Pillai's conjecture stood open beyond $k = 1$ at the time of Waldschmidt's survey~\cite[\S 2]{Wal09}: finiteness at $k = 1$ was proved by Tijdeman in 1976, and the exact classification $3^2 - 2^3 = 1$ was settled by Mih\u{a}ilescu's 2002 proof of Catalan's conjecture~\cite[\S 2.1]{Wal09}.
+
+In Problem~238a of~\cite[pp.~21, 116]{Sie70}, Sierpi\'nski asked for representations of every positive integer $k \le 10$ other than $6$ as a difference of two proper powers. Right after its solution he wrote: \emph{``We do not know whether the number $6$ is a difference of two proper powers. It has been conjectured that every positive integer has a finite $\ge 0$ number of representations as the difference of two proper powers.''} Theorem~\ref{thm:pillai14} resolves this question, proves the first two terms $6$ and $14$ of the missing-gap sequence (OEIS~A074981), and determines the exact solution list across all fourteen gaps $1 \le k \le 14$, summarized in Figure~\ref{fig:pillai-gaps}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_pillai_gaps.pdf}
+\caption{Complete classification of proper-power value pairs $(u, v)$ with $v - u = k$ ($u, v \ge 4$) across gaps $1 \le k \le 14$. Panel~(a): prior to this paper, only $k = 1$ was classified (Mih\u{a}ilescu 2002), while gaps $2 \le k \le 14$ remained open, including Sierpi\'nski's 1970 question at $k = 6$. Panel~(b): Theorem~\ref{thm:pillai14} determines all $28$ proper-power pairs across $1 \le k \le 14$, proving that $k = 6$ and $k = 14$ have zero solutions and that $(25, 27)$, $(125, 128)$, and $(2187, 2197)$ are unique for $u \ge 4$ at gaps $2$, $3$, and $10$.}
+\label{fig:pillai-gaps}
+\end{figure}
+
+When one of the two powers in~\eqref{eq:pillai} is a square, we arrive at the Lebesgue--Nagell equation $x^2 + D = y^n$. For positive shifts $1 \le D \le 100$, Bugeaud, Mignotte, and Siksek~\cite{BMS06} solved $x^2 + D = y^n$ for all $n \ge 3$, building on Cohn~\cite{Coh93}. For negative shifts $x^2 - D = y^n$ with $1 \le D \le 100$, Barros~\cite[Theorem~1.1]{Bar10} settled $74$ values of $D$ completely and reduced the remaining $26$ values to explicit finite prime-exponent intervals in~\cite[Tables~1.1 and~1.2]{Bar10}: $10^8 < p \le p_{\max}$ for the $8$ shifts of Table~1.1, and $13 < p \le p_{\max}$ for the $18$ shifts of Table~1.2, with $p_{\max} \le 2\,552\,797\,449\,913 < 2.56 \times 10^{12}$.
+
+Several individual shifts among those $26$ intervals have been settled by dedicated methods. Siksek~\cite[Theorem~1]{Sik03} classified nontrivial pairwise coprime solutions of $x^2 = y^p + 2^k z^p$ for $k \ge 2$ and primes $p \ge 7$; setting $k = 3$ and $z = 1$ excludes all solutions of $x^2 - 8 = y^p$ with $|y| \ge 2$ (if $y$ is even then $v_2(x^2) = 3$ cannot occur, and if $y$ is odd then $(x, y, 1)$ is primitive and Siksek's theorem implies $y = 1$). Katz and Pratt~\cite[Theorems~1.2, 1.4, and~1.5]{KP26} narrowed nontrivial solutions of $x^2 - 2 = y^p$ (excluding $y = -1$) to $17 \le p \le 911$ with $y > 10^{1000}$. Lombardo~\cite[Theorem~1.1]{Lom26} resolved $x^2 - D = y^p$ for $D \in \{2, 3, 5\}$ via interpolation determinants.
+
+In this paper we classify all fourteen Pillai gaps $1 \le k \le 14$, uniformly close all $26$ high-exponent prime intervals in~\cite[Tables~1.1 and~1.2]{Bar10}, prove two unconditional polynomial-size height bounds for odd powers and Lebesgue--Nagell equations, and deduce a complete effective proof of Pillai's conjecture for every positive integer $k$ without invoking the $abc$ conjecture. As noted in~\cite[\S 1.2]{OAI26beal}, an explicit $abc$ theorem carrying the six-fold exponential tower constant $\mathrm{tow}_6(43 \cdot 10^{15})$ already implies effective finiteness for Pillai's equation at tower scale. Here we replace tower-scale constants with explicit polynomial bounds ($2^{89} k^{43}$ and $e^{160} k^{21.44}$), bringing the exact classifications of Theorems~\ref{thm:pillai14} and~\ref{thm:ln100} well inside exhaustive computation.
+
+\begin{theorem}[Classification of Pillai's equation through gap $14$]\label{thm:pillai14}
+Let $u < v$ be positive proper powers (each of the form $m^e$ with integers $m \ge 2$ and $e \ge 2$) satisfying $1 \le v - u \le 14$. Then $(u, v)$ is one of exactly $28$ value pairs, listed in Table~\ref{tab:pillai14}. In particular:
+\begin{enumerate}
+\item The integer $6$ is the smallest positive integer that cannot be written as a difference of two proper powers, and $14$ is the second such integer.
+\item At gaps $2$, $3$, and $10$, the unique representations in proper powers are $3^3 - 5^2 = 2$, $2^7 - 5^3 = 3$, and $13^3 - 3^7 = 10$, respectively.
+\item If the unit $u = 1 = 1^e$ is also permitted as a perfect power, exactly three additional value pairs appear: $(1, 4)$ at $k = 3$, $(1, 8)$ at $k = 7$, and $(1, 9)$ at $k = 8$, for $31$ pairs in total. The gaps $k = 6$ and $k = 14$ remain empty under both conventions.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{All $28$ proper-power value pairs $(u, v)$ with $4 \le u < v$ and $1 \le v - u \le 14$.}
+\label{tab:pillai14}
+\small
+\begin{tabular}{@{}r l r@{}}
+\toprule
+$k = v - u$ & All proper-power value pairs $(u, v)$ with $u \ge 4$ & Count \\
+\midrule
+$1$  & $(8, 9)$ & $1$ \\
+$2$  & $(25, 27)$ & $1$ \\
+$3$  & $(125, 128)$ & $1$ \\
+$4$  & $(4, 8),\; (32, 36),\; (121, 125)$ & $3$ \\
+$5$  & $(4, 9),\; (27, 32)$ & $2$ \\
+$6$  & none & $0$ \\
+$7$  & $(9, 16),\; (25, 32),\; (121, 128),\; (32761, 32768)$ & $4$ \\
+$8$  & $(8, 16),\; (97336, 97344)$ & $2$ \\
+$9$  & $(16, 25),\; (27, 36),\; (216, 225),\; (64000, 64009)$ & $4$ \\
+$10$ & $(2187, 2197)$ & $1$ \\
+$11$ & $(16, 27),\; (25, 36),\; (3125, 3136),\; (3364, 3375)$ & $4$ \\
+$12$ & $(4, 16),\; (2197, 2209)$ & $2$ \\
+$13$ & $(36, 49),\; (243, 256),\; (4900, 4913)$ & $3$ \\
+$14$ & none & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Item~(1) of Theorem~\ref{thm:pillai14} settles Sierpi\'nski's question following Problem~238a~\cite[p.~116]{Sie70}. Our proof of Theorem~\ref{thm:pillai14} does not invoke Mih\u{a}ilescu's theorem as an input for $k = 1$: we treat the odd-power part of $k = 1$ uniformly alongside $2 \le k \le 14$ through Theorem~\ref{thm:dihedral} and Appendix~\ref{app:verify} (echoing~\cite[\S 9]{OAI26beal}, which gave a Mih\u{a}ilescu-free proof of the signed rational Catalan equation from the same dihedral cover), while the square cases follow from~\cite{BMS06} and~\cite{Bar10}.
+
+Our second main theorem settles the high-exponent Lebesgue--Nagell regime on both sides of $x^2$ throughout $|A| \le 100$.
+
+\begin{theorem}[Two-sided high-exponent Lebesgue--Nagell classification]\label{thm:ln100}
+For every prime $p \ge 17$, integer $y \ge 2$, and integer $x$, the unique triple $(|x|, y, p)$ satisfying
+\begin{equation}\label{eq:ln100}
+0 < |x^2 - y^p| \le 100
+\end{equation}
+is $(362, 2, 17)$ (giving $x = \pm 362$), corresponding to $2^{17} - 362^2 = 28$. Consequently:
+\begin{enumerate}
+\item For every integer $D$ with $1 \le D \le 100$ and every prime $p \ge 17$, the equation $x^2 - D = y^p$ has no integer solution $(x, y)$ with $|y| \ge 2$.
+\item None of the $26$ open prime-exponent intervals in~\cite[Tables~1.1 and~1.2]{Bar10} (the $8$ shifts $D \in \{33, 41, 57, 68, 73, 90, 97, 98\}$ of Table~1.1 and the $18$ shifts $D \in \{2, 3, 5, 8, 10, 15, 17, 24, 26, 35,\allowbreak 37, 48, 50, 63, 65, 80, 82, 99\}$ of Table~1.2) contains a solution with $|y| \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:ln100}(2) closes all $22$ previously open shifts in~\cite[Tables~1.1 and~1.2]{Bar10} and uniformly recovers the high-exponent ($p \ge 17$) cases previously settled for $D = 8$~\cite{Sik03} and $D \in \{2, 3, 5\}$~\cite{Lom26}. We state the prime-exponent conclusion directly rather than recertifying every printed small-exponent row of~\cite[Appendix~A]{Bar10}; Remark~\ref{rem:barros-typos} (Appendix~\ref{app:squares}) documents three small-exponent misprints in~\cite[Tables~A.1 and~A.2]{Bar10} at $D_{\mathrm{Barros}} = -12$, $-64$, and $-82$ (in Barros's sign convention $D_{\mathrm{Barros}} = -D$). For $k \in \{1, \dots, 14\}$ in Theorem~\ref{thm:pillai14}, we cross-check all positive-shift Mordell-curve cases $x^2 = y^3 + k$ against~\cite[\S 5]{BG15} and~\cite[p.~1]{BG15d}, whereas the $x^2 + k = y^3$ cases rest on~\cite{BMS06}.
+
+The two explicit height bounds underlying Theorems~\ref{thm:pillai14} and~\ref{thm:ln100} build on the spectral projective-approximation framework of~\cite{OAI26beal} (based on~\cite{OAI26abs}) and~\cite{OAI26emw}, without coprimality or valuation restrictions.
+
+\begin{theorem}[Unconditional polynomial-size dihedral bound for odd powers]\label{thm:dihedral}
+Let $x, y \ge 2$ be integers (not assumed coprime), let $p \ge 5$ and $q \ge 3$ be odd primes, and set $A := |x^p - y^q|$ and $M := \max(x^p, y^q)$. If $A > 0$, then
+\begin{equation}\label{eq:dihedral-gen}
+M < 2^{89} A^{43}.
+\end{equation}
+In addition, for $1 \le A \le 14$, the following sharper uniform bounds hold without any coprimality hypothesis:
+\begin{equation}\label{eq:dihedral-14}
+M < \begin{cases}
+2^{215} & \text{for all } p \ge 5,\; q \ge 3, \\
+2^{126} & \text{if } p \ge 7,\; q \ge 3, \\
+2^{90}  & \text{if } p \ge 5,\; q \ge 5.
+\end{cases}
+\end{equation}
+If $1 \le A \le 14$ and $\gcd(x, y) > 1$, then $A = \gcd(x^p, y^q) = 8$, $q = 3$, and $M < 2^{136}$ (improved to $M < 2^{80}$ for $p \ge 7$).
+\end{theorem}
+
+\begin{theorem}[Polynomial-size cyclic twelfth-root bound for $x^2 = y^p + A$]\label{thm:ln-bound}
+Let $A$ be a nonzero integer, let $p \ge 13$ be a prime, and let $x \ge 1$ and $y \ge 2$ be integers satisfying $x^2 = y^p + A$. Then
+\begin{equation}\label{eq:ln-bound}
+p \log y < 21.44 \log |A| + 160,
+\end{equation}
+and therefore $y^p < e^{160} |A|^{21.44}$. In particular, for $1 \le |A| \le 100$ and prime $p \ge 17$, every integer solution $(x, y)$ of $x^2 = y^p + A$ with $y \ge 2$ satisfies $p \log y < 258.74$, which implies $17 \le p \le 373$ and $y^p < 2^{374}$.
+\end{theorem}
+
+Theorem~\ref{thm:ln-bound} adapts the cyclic spectral method of~\cite[\S 15]{OAI26emw} to the twelfth-root Kummer point $z^{12} = -A/y^p$; for our finite search in Appendix~\ref{app:verify}, we check the slightly wider conservative range $p \log y < 300$, covering all $77$ primes $17 \le p \le 431$ and $y^p < 2^{433}$.
+
+Combining Theorems~\ref{thm:dihedral} and~\ref{thm:ln-bound} with the explicit superelliptic bound~\cite[Theorem~2.1(ii), (2.9)]{BBGMOS23} for the four fixed exponents $p \in \{3, 5, 7, 11\}$ yields a complete effective proof of Pillai's conjecture for every positive integer $k$, free of $abc$ and free of exponential tower constants.
+
+\begin{corollary}[Effective resolution of Pillai's conjecture without $abc$]\label{cor:pillai-eff}
+For every positive integer $k$, the equation $x^a - y^b = k$ in integers $x, y, a, b \ge 2$ has only finitely many solutions, and every solution obeys an explicit bound independent of the $abc$ conjecture:
+\begin{enumerate}
+\item if neither $x^a$ nor $y^b$ is a square, then $\max(x^a, y^b) < 2^{89} k^{43}$ (and $\max(x^a, y^b) < (k/3)^{3/2} + k$ if both are cubes);
+\item if both $x^a$ and $y^b$ are squares, then $\max(x^a, y^b) \le ((k + 1)/2)^2$;
+\item if exactly one of $x^a, y^b$ is a square and the exponent of the other has a prime divisor $p \ge 13$, then $\max(x^a, y^b) < e^{160} k^{21.44} + k$;
+\item in every remaining case, writing the square as $X^2$ and the non-square as $Y^p$ for a prime $p \in \{3, 5, 7, 11\}$ dividing its exponent, we have $X^2 \pm k = Y^p$,
+\[
+\log X \le 12^{112 p^3} k^{64 p^2}, \qquad \max(x^a, y^b) \le X^2 + k.
+\]
+\end{enumerate}
+\end{corollary}
+
+\subsection*{Conceptual overview of the proofs}
+
+Before the local estimates, we outline the two arguments behind Theorems~\ref{thm:dihedral} and~\ref{thm:ln-bound}.
+
+For two odd powers $x^p$ and $y^q$ with $p \ge 5$, $q \ge 3$, and $A = |x^p - y^q|$, we divide by $g = \gcd(x^p, y^q)$ to form a primitive sum $a = B + C$ of logarithmic height $H = \log(M/g)$. From the dihedral comparison of~\cite{OAI26beal}, we compare target rates $s$ on $B$ and $t$ on $C$ against a global budget of $H/6$ plus a sum of local prime penalties $\lambda_\ell \log \ell$. In~\cite{OAI26beal}, the order-$4$ and order-$3$ rates sum to $0.12199 + 0.04202 = 0.16401 < 1/6$, just missing the pair $(5, 3)$. We tune the short-flag weight at order $5$ to $w = 21/20$, raising the first rate to $0.13075$ and pushing $s + t$ above $1/6$ by $\eta = 1831/300000 \approx 0.00610$. Primes dividing $a$ have zero-weight penalty at most $10/39$ per $\log \ell$, so we have the exponent $43 > (10/39)/\eta$. Common primes $\ell \mid g$ divide $g$ to order at least $\min(p, q) \ge 3$, so their worst-case local penalty $0.70$ is at most $0.70/3 + \eta < 10/39$ per $\log g$ and fits inside $\frac{10}{39} \log A$.
+
+For the Lebesgue--Nagell equation $x^2 = y^p + A$ with $p \ge 13$, we divide by $g = \gcd(y^p, |A|)$ to form a pairwise coprime relation $N = D + \sigma U$ with $g N = x^2$. We attach the cyclic twelfth-root Kummer point $z^{12} = -\sigma U/D = 1 - N/D$ over $\mathbb{Q}(\zeta_{12})$ and apply the spectral inequality of~\cite{OAI26emw}. Two arithmetic facts work together here. First, since $g N = x^2$ is a square, every prime $\ell > 3$ dividing $N$ either has $v_\ell(N) \ge 2$ (an \emph{active} place $\ell$ where by Hensel's lemma we have a positive gain $Q = 1 - \sqrt{5/8} \approx 0.2094 > 1/6$ beating the split-height cost $H/6$) or has $v_\ell(N) = 1$, in which case $\ell \mid g$. Second, at every prime $\ell > 3$ dividing $D$ away from $g$, we have $v_\ell(D) = v_\ell(y^p) \ge p \ge 13 > 12$, so the twelfth-root inactive defect $(1 - v_\ell(D)/12)_+$ vanishes. Every remaining loss is bounded by a multiple of $\log |A|$ plus a small constant at $\ell \in \{2, 3\}$.
+
+We organize the paper as follows. In Section~\ref{sec:reduction} we fix notation and partition~\eqref{eq:pillai} into prime-exponent regimes. In Sections~\ref{sec:dihedral} and~\ref{sec:ln} we state the imported spectral inequalities, record the local prime bounds, and assemble the proofs of Theorems~\ref{thm:dihedral} and~\ref{thm:ln-bound}. In Section~\ref{sec:main-proofs} we deduce Theorems~\ref{thm:ln100} and~\ref{thm:pillai14} and Corollary~\ref{cor:pillai-eff}, and in Section~\ref{sec:discussion} we discuss remaining bottlenecks and open problems. In Appendices~\ref{app:verify}--\ref{app:ln-local} we give the finite-search specifications, square-present casework, and $\ell$-adic local proofs.
+
+\section{Notation and prime-exponent reduction}\label{sec:reduction}
+
+Throughout this paper, $\log$ denotes the natural logarithm, $v_\ell(n)$ denotes the $\ell$-adic valuation of a nonzero integer $n$ at a rational prime $\ell$, and $u_+ := \max(u, 0)$. Every finite decimal constant stands for an exact rational number.
+
+Let $u < v$ be positive proper powers with difference $k = v - u \in \{1, \dots, 14\}$. Write each of $u$ and $v$ as $m^e$ with integers $m \ge 2$ and $e \ge 2$. Since every integer $e \ge 2$ is divisible either by $2$ or by an odd prime, every proper power is either a square $x^2$ ($x \ge 2$) or an odd-prime power $x^p$ ($x \ge 2$, $p \ge 3$ prime); note that a number such as $64 = 8^2 = 4^3 = 2^6$ belongs to both classes. We partition all proper-power pairs $(u, v)$ into two exhaustive regimes (see Figure~\ref{fig:exp-map}):
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig2_exponent_map.pdf}
+\caption{Prime-exponent partition of Pillai's equation $x^a - y^b = k$ by symmetry $p \ge q$. Every pair $(x^a, y^b)$ reduces to one of six bounded prime regimes: elementary bounds at $(2,2)$ and $(3,3)$, explicit superelliptic bounds~\cite{BBGMOS23} for squares against $p \in \{3, 5, 7, 11\}$, Theorem~\ref{thm:ln-bound} for squares against $p \ge 13$, and Theorem~\ref{thm:dihedral} for all odd-prime pairs with $p \ge 5$ and $q \ge 3$.}
+\label{fig:exp-map}
+\end{figure}
+
+\begin{enumerate}
+\item \emph{Square-present regime.} At least one of $u, v$ is a square. Then $(u, v)$ satisfies one of the three equations
+\begin{equation}\label{eq:sq-regime}
+\begin{aligned}
+x^2 - y^2 &= k \quad (x > y \ge 2), \\
+x^2 + k &= y^n \quad (x, y \ge 2,\; n \ge 3), \qquad x^2 - k = y^n \quad (x, y \ge 2,\; n \ge 3).
+\end{aligned}
+\end{equation}
+In the third equation, if $n$ is even then $y^n$ is a square and already appears in the first equation. If $n \ge 3$ is odd, pick an odd prime divisor $p \mid n$ and set $Y := y^{n/p} \ge 2$, so $x^2 - k = Y^p$. We classify this entire regime in Proposition~\ref{prop:squares} (Appendix~\ref{app:squares}) by combining~\cite{BMS06,Bar10,Sik03,Lom26,BG15,BG15d} with Theorem~\ref{thm:ln100}.
+
+\item \emph{Non-square regime.} Neither $u$ nor $v$ is a square. Then $u = x_1^{p_1}$ and $v = x_2^{p_2}$ for integers $x_1, x_2 \ge 2$ and odd primes $p_1, p_2 \ge 3$. The case $p_1 = p_2 = 3$ is impossible for $k \le 14$, since distinct cubes of integers at least $2$ satisfy
+\begin{equation}\label{eq:cubes-gap}
+|x_2^3 - x_1^3| \ge 3^3 - 2^3 = 19 > 14.
+\end{equation}
+Therefore at least one of $p_1, p_2$ is at least $5$. Relabeling $(x, p)$ for a term of exponent at least $5$ and $(y, q)$ for the remaining term ($q \ge 3$), we have
+\begin{equation}\label{eq:nonsq-regime}
+|x^p - y^q| = k \in \{1, \dots, 14\}, \qquad x, y \ge 2, \qquad p \ge 5 \text{ prime}, \quad q \ge 3 \text{ prime}.
+\end{equation}
+By Theorem~\ref{thm:dihedral}, every solution of~\eqref{eq:nonsq-regime} lies in the finite search ranges checked in Appendix~\ref{app:verify}.
+\end{enumerate}
+
+If we also allow the unit $u = 1 = 1^e$ alongside proper powers, then $v = 1 + k \in \{2, \dots, 15\}$ is a proper power only when $v \in \{4, 8, 9\}$. We then have $(1, 4)$ at $k = 3$, $(1, 8)$ at $k = 7$, and $(1, 9)$ at $k = 8$, with no solution at $k = 6$ or $k = 14$.
+
+\section{Dihedral height bounds for two odd powers}\label{sec:dihedral}
+
+Let $x, y \ge 2$ be integers and let $p \ge 5$ and $q \ge 3$ be odd primes. Set $A := |x^p - y^q| > 0$, $M := \max(x^p, y^q)$, and $g := \gcd(x^p, y^q)$. We form the primitive sum
+\begin{equation}\label{eq:dihedral-setup}
+a := \frac{A}{g}, \qquad B := \pm \frac{x^p}{g}, \qquad C := \mp \frac{y^q}{g}, \qquad a = B + C, \qquad H := \log(M/g),
+\end{equation}
+with signs chosen so that $a = B + C > 0$. The integers $a, B, C$ are pairwise coprime, and $B$ carries the power guaranteed to have prime orders at least $5$ before division by $g$ (not necessarily the larger exponent if $q > p$).
+
+\subsection{Common prime divisors at small gaps and the imported dihedral bound}\label{sec:dihedral-comp}
+
+We first verify the structural assertion for $\gcd(x, y) > 1$ and $1 \le A \le 14$, independently of $M$. Suppose $g > 1$ and let $\ell \mid g$ be prime. Then $\ell^{\min(p, q)} \mid \gcd(x^p, y^q) \mid A$, so $\ell^3 \mid A \le 14$. This restricts $\ell$ to $2$. Since $v_2(x^p) \ge p \ge 5$ and $2^4 = 16 > 14$, we must have $q = 3$, $v_2(y) = 1$, $v_2(y^3) = 3$, $g = 8$, and $A = 8$ (so $a = 1$).
+
+For all numerical bounds of Theorem~\ref{thm:dihedral}, we may assume $M \ge 2^{13} A$, since $M < 2^{13} A$ immediately implies~\eqref{eq:dihedral-gen},~\eqref{eq:dihedral-14}, and $M < 2^{80} < 2^{136}$ at $A = 8$. In particular, $a \le \min(|B|, |C|)$.
+
+We apply the dihedral cover $D$ of~\cite[(3.1)--(3.2)]{OAI26beal} to the primitive sum $a = B + C$, placing $a$ in the unmeasured position. Over the algebraic closure, $D$ consists of the six nonrational projective points (\cite[Lemma~3.1]{OAI26beal})
+\begin{equation}\label{eq:dihedral-points}
+[1 - U : \zeta - \zeta^2 U], \qquad r^2 = -\frac{B}{C}, \qquad U^3 = \frac{1 + r}{1 - r}, \qquad \zeta = \exp(2\pi i/3).
+\end{equation}
+The global spectral comparison~\cite[(4.4) and~(4.6)]{OAI26beal} requires no lower bound on the positive prime orders of $a$ and reads as follows. At each finite place $v$ above a rational prime $\ell$, normalize $v(\ell) = 1$ and weight the places $v \mid \ell$ by the local degree weights of~\cite[\S 3.2]{OAI26beal} (which sum to $1$ over $v \mid \ell$). Given target rates $s, t > 0$ on $B$ and $C$, set $\gamma_v := s v(B) + t v(C)$, and let $\lambda_\ell$ be the weighted mean over $v \mid \ell$ of $\gamma_v - \overline{g_v + \delta_v}$. Here the bar averages over the six points~\eqref{eq:dihedral-points}, $g_v$ is a lower bound for the normalized local spectral gain of~\cite[(4.2)]{OAI26beal}, and $\delta_v \ge 0$ is the finite height correction of~\cite[\S 3.3]{OAI26beal}. Then
+\begin{equation}\label{eq:dihedral-global}
+s \log |B| + t \log |C| < \frac{H}{6} + R_D + \frac{1}{4}\log 3 - 0.256040 + \sum_\ell \lambda_\ell \log \ell,
+\end{equation}
+where for $\alpha := A/M \le 2^{-13}$, the archimedean term $R_D$ is half the logarithm of the positive root of $Z^3 = 3\alpha^{2/3} Z + 4 - 2\alpha$ (\cite[(3.4)]{OAI26beal}).
+
+Because $\alpha^{2/3} < 0.0025$ and $1.589^3 - 3(0.0025)(1.589) - 4 = 0.000181969 > 0$, we have $R_D < \frac{1}{2}\log(1.589) < 0.232$. Also $-\log(1 - \alpha) \le \alpha/(1 - \alpha) < 0.00013$, so both $\log|B|$ and $\log|C|$ exceed $H - 0.001$. We choose the three rational target rate pairs
+\begin{equation}\label{eq:rate-table}
+\begin{array}{c|c|c|c}
+\text{range} & s & t & s + t - 1/6 \\ \hline
+p \ge 5,\; q \ge 3 & 0.13075 & 0.04202 & 1831/300000 \\
+p \ge 7,\; q \ge 3 & 0.13530 & 0.04202 & 3196/300000 \\
+p \ge 5,\; q \ge 5 & 0.13075 & 0.05112 & 4561/300000
+\end{array}
+\end{equation}
+Since $s + t < 1$ in every row, $(s + t)(H - 0.001) > (s + t) H - 0.001$. Substituting these estimates into~\eqref{eq:dihedral-global} yields the working inequality
+\begin{equation}\label{eq:dihedral-reduced}
+\left(s + t - \frac{1}{6}\right) H < 0.252 + \sum_\ell \lambda_\ell \log \ell.
+\end{equation}
+
+\subsection{Local penalty bounds and proof of Theorem~\ref{thm:dihedral}}\label{sec:dihedral-assembly}
+
+Every local estimate needed in~\eqref{eq:dihedral-reduced} is summarized in the next proposition, whose $\ell$-adic verifications appear in Appendix~\ref{app:dihedral-local}.
+
+\begin{proposition}[Local dihedral penalties]\label{prop:dihedral-local}
+For the primitive sum~\eqref{eq:dihedral-setup} with $M \ge 2^{13} A$ and target rates $(s, t)$ from any applicable row of~\eqref{eq:rate-table}, the local penalties $\lambda_\ell$ satisfy:
+\begin{enumerate}
+\item \emph{Measured primes $\ell > 3$ away from $g$:} if $\ell > 3$ satisfies $\ell \nmid a$ and $\ell \nmid g$, then $\lambda_\ell \le 0$ (using the short-flag weight $w = 21/20$ at order $5$ for $\ell \mid B$).
+\item \emph{Primes $2$ and $3$ away from $a$ and $g$:} if $\ell \in \{2, 3\}$ satisfies $\ell \nmid a$ and $\ell \nmid g$, then
+\begin{equation}\label{eq:primes-23-away}
+\lambda_2 \le -0.28, \qquad \lambda_3 \le 0.110.
+\end{equation}
+\item \emph{Primes dividing the reduced difference $a$:}
+\begin{equation}\label{eq:defect-summary}
+\lambda_\ell \le \frac{10}{39} \quad (\ell > 3,\; \ell \mid a), \qquad
+\lambda_3 \le \frac{27}{78} \quad (3 \mid a), \qquad
+\lambda_2 \le \frac{1}{39} \quad (2 \mid a).
+\end{equation}
+\item \emph{Special common-divisor case $A = g = 8$ ($a = 1$, $q = 3$):} $\lambda_2 \le 0.27060$, while the $\ell = 3$ bound in~\eqref{eq:primes-23-away} and~(1) remain valid for all $\ell \ge 3$.
+\item \emph{General common-divisor primes $\ell \mid g$ (first row of~\eqref{eq:rate-table}):} for every prime $\ell \mid g$ (whether $\ell \mid a$ or $\ell \nmid a$), we have $\lambda_\ell \le 0.70$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dihedral} assuming Proposition~\ref{prop:dihedral-local}]
+We use the elementary bounds $0.69314 < \log 2 < 0.69315$, $\log 3 < 1.09862$, $\log 7 < 1.94592$, and $\log 13 < 2.565$ (see~\cite[(4.7)]{OAI26beal}).
+
+\emph{General bound~\eqref{eq:dihedral-gen} for arbitrary $A > 0$ (with or without coprimality).} Fix the first row of~\eqref{eq:rate-table}, where $\eta := s + t - 1/6 = 1831/300000$. By Proposition~\ref{prop:dihedral-local}(1)--(3) and~(5), every prime $\ell > 3$ dividing neither $a$ nor $g$ has $\lambda_\ell \le 0$. At $\ell = 3$, if $3 \nmid a g$ then $\lambda_3 \le 0.110$, whereas if $3 \mid a$ then $\lambda_3 - 0.110 \le 27/78 - 0.110 < 10/39$. At $\ell = 2$, if $2 \nmid a g$ then $\lambda_2 < 0$, whereas if $2 \mid a$ then $\lambda_2 \le 1/39 < 10/39$. Every prime $\ell \mid g$ divides $g = \gcd(x^p, y^q)$ to order at least $\min(p, q) \ge 3$ and has $\lambda_\ell \le 0.70$ (retaining $0.110 \log 3$ even when $3 \mid g$ only weakens the upper bound). Using $H = \log M - \log g$ and $a g = A$,~\eqref{eq:dihedral-reduced} gives
+\begin{equation}\label{eq:dihedral-gcd-final}
+\eta \log M < 0.252 + 0.110 \log 3 + \frac{10}{39} \log a + \left(\frac{0.70}{3} + \eta\right)\log g < 0.373 + \frac{10}{39} \log A,
+\end{equation}
+because $0.252 + 0.110 \log 3 < 0.373$ and $0.70/3 + \eta < 0.2395 < 10/39$. Since $0.373 < \eta \cdot 89 \log 2$ and $10/39 < 43 \eta$, dividing~\eqref{eq:dihedral-gcd-final} by $\eta$ yields $M < 2^{89} A^{43}$.
+
+\emph{Uniform bounds~\eqref{eq:dihedral-14} for $1 \le A \le 14$ with $g = 1$.} At most one prime $\ell > 3$ divides $A$. No such prime occurs if $3 \mid A$, and any such prime is at most $7$ if $2 \mid A$. We separate three cases: $3 \mid A$, $3 \nmid A$ with $2 \mid A$, and $\gcd(A, 6) = 1$. By Proposition~\ref{prop:dihedral-local}(1)--(3), the right side of~\eqref{eq:dihedral-reduced} is bounded above in these three cases by
+\begin{align*}
+&0.252 + \frac{\log 2}{39} + \frac{27}{78}\log 3, \\
+&0.252 + \frac{\log 2}{39} + 0.110\log 3 + \frac{10}{39}\log 7, \\
+&0.252 - 0.28\log 2 + 0.110\log 3 + \frac{10}{39}\log 13.
+\end{align*}
+Each of these three quantities lies strictly below $0.892$. We multiply the three excesses in~\eqref{eq:rate-table} by $215\log 2$, $126\log 2$, and $90\log 2$; every product exceeds $0.892$. This establishes~\eqref{eq:dihedral-14} when $g = 1$.
+
+\emph{Small-gap common-divisor case $1 \le A \le 14$ with $g > 1$.} By Section~\ref{sec:dihedral-comp}, we have $A = g = 8$, $a = 1$, and $q = 3$. By Proposition~\ref{prop:dihedral-local}(4) and~\eqref{eq:dihedral-reduced},
+\[
+\left(s + t - \frac{1}{6}\right)\log(M/8) < 0.252 + 0.27060\log 2 + 0.110\log 3 < 0.5605 < 0.562.
+\]
+Since $(1831/300000)\cdot 133\log 2 > 0.56265 > 0.562$ and $(3196/300000)\cdot 77\log 2 > 0.56859 > 0.562$, we obtain $M < 8 \cdot 2^{133} = 2^{136}$, and $M < 8 \cdot 2^{77} = 2^{80}$ when $p \ge 7$. Both lie well below the corresponding cutoffs $2^{215}$ and $2^{126}$ in~\eqref{eq:dihedral-14}.
+\end{proof}
+
+\section{Cyclic twelfth-root bounds for Lebesgue--Nagell equations}\label{sec:ln}
+
+In this section we prove Theorem~\ref{thm:ln-bound} by adapting the cyclic spectral framework of~\cite[\S 15]{OAI26emw} to the twelfth-root Kummer point $z^{12} = -A/y^p$. Throughout this section we adopt fresh local notation for $H, M, g, D, U, k, t$.
+
+\subsection{Coprime reduction and simple primes}\label{sec:ln-setup}
+
+Let $A \neq 0$ be an integer, $p \ge 13$ a prime, and $x \ge 1$, $y \ge 2$ integers satisfying $x^2 = y^p + A$. Set $X := y^p$, $H := \log X = p \log y$, $\sigma := \operatorname{sgn}(A) \in \{+1, -1\}$, and
+\begin{equation}\label{eq:ln-coprime}
+g := \gcd(X, |A|), \qquad D := \frac{X}{g}, \qquad U := \frac{|A|}{g}, \qquad N := \frac{x^2}{g}.
+\end{equation}
+Dividing $x^2 = y^p + A$ by $g$ yields the pairwise coprime identity
+\begin{equation}\label{eq:ln-rel}
+N = D + \sigma U, \qquad \gcd(D, U) = \gcd(N, D) = \gcd(N, U) = 1.
+\end{equation}
+Define the product of simple primes exceeding $3$ in $N$ by
+\[
+P_{>3}(N) := \prod_{\ell > 3,\; v_\ell(N) = 1} \ell.
+\]
+
+\begin{lemma}[Simple primes and parity along $D$]\label{lem:ln-parity}
+Under the hypotheses of Theorem~\ref{thm:ln-bound}:
+\begin{enumerate}
+\item every prime $\ell > 3$ dividing $P_{>3}(N)$ divides $g$ (so $P_{>3}(N) \mid g$) and satisfies $\ell \nmid D U$;
+\item every prime $\ell$ dividing $\gcd(g, D)$ satisfies $v_\ell(g) \ge 2$ even.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $g N = x^2$ is a square, $v_\ell(g) + v_\ell(N)$ is even for every prime $\ell$. If $\ell \mid P_{>3}(N)$, then $v_\ell(N) = 1$ is odd, so $v_\ell(g) \ge 1$ is odd and $\ell \mid g$. By~\eqref{eq:ln-rel}, $\ell \nmid D U$. If $\ell \mid \gcd(g, D)$, then $\ell \nmid N$ by~\eqref{eq:ln-rel}, so $v_\ell(g) = v_\ell(g N) = v_\ell(x^2)$ is positive and even, whence $v_\ell(g) \ge 2$.
+\end{proof}
+
+To prove~\eqref{eq:ln-bound}, assume for contradiction that
+\begin{equation}\label{eq:ln-contra}
+H \ge 21.44 \log |A| + 160.
+\end{equation}
+Set $t := H - \log |A|$. From~\eqref{eq:ln-contra}, we obtain
+\begin{equation}\label{eq:ln-t}
+t \ge 20.44 \log |A| + 160 \ge 160, \qquad \log |A| \le \frac{t - 160}{20.44} < 0.05\,t, \qquad H < 1.05\,t.
+\end{equation}
+In particular, $D/U = X/|A| = e^t \ge e^{160} > 2$, so $D > U \ge 1$ and $N = D + \sigma U > 0$ obeys
+\begin{equation}\label{eq:ln-logN}
+\bigl|\log N - (H - \log g)\bigr| = \bigl|\log(1 + \sigma U/D)\bigr| \le -\log(1 - e^{-160}) < 10^{-68}.
+\end{equation}
+
+\subsection{The cyclic twelfth-root point and imported spectral input}\label{sec:ln-point}
+
+Set $F := \mathbb{Q}(\sqrt{3})$ (so $[F : \mathbb{Q}] = 2$, $D_F = \frac{1}{2}\log 12$, and $\mathcal{O}_F = \mathbb{Z}[\sqrt{3}]$ is a principal ideal domain), $\zeta_{12} := e^{\pi i/6}$, and $K := F(i) = \mathbb{Q}(\zeta_{12})$, as in~\cite[\S 15.2]{OAI26emw}. Define
+\begin{equation}\label{eq:ln-P0}
+P_0 := \begin{pmatrix} 1 & \zeta_{12} \\ 1 & \zeta_{12}^{-1} \end{pmatrix}, \qquad L(u) := (u, 1) P_0,
+\end{equation}
+noting $\det P_0 = -i \in \mathcal{O}_K^\times$. Fix a root $z \in \overline{\mathbb{Q}}$ of
+\begin{equation}\label{eq:ln-z12}
+z^{12} = -\frac{A}{X} = -\frac{\sigma U}{D} = 1 - \frac{N}{D},
+\end{equation}
+and set $E := K(z) = \mathbb{Q}(\zeta_{12}, z)$ together with
+\begin{equation}\label{eq:ln-M}
+M := \left(\frac{D}{U}\right)^{1/12} = e^{t/12} \ge e^{40/3} > 6.1 \times 10^5.
+\end{equation}
+
+We work on the second quadratic interval $I_* = [a_*, b_*]$ of~\cite[Definition~3.6]{OAI26emw}, with parameters
+\begin{equation}\label{eq:ln-constants}
+\begin{aligned}
+b_* &:= 1 + \sqrt{\frac{5}{8}}, \qquad & a_* &:= \frac{3}{8 b_*}, \qquad & B_* &:= \log\!\left(\frac{8 b_*^2}{3}\right), \\
+R_* &:= \frac{8 b_*}{3} - \frac{1}{b_*}, \qquad & Y_* &:= 2 - \frac{2}{b_*}, \qquad & \Theta_* &:= -0.9752, \qquad s_* := \frac{2}{\sqrt{3}}.
+\end{aligned}
+\end{equation}
+Observe the exact algebraic identity
+\begin{equation}\label{eq:ln-Q}
+Q := \frac{Y_*}{R_*} = 1 - \sqrt{\frac{5}{8}} \approx 0.209431 > \frac{1}{6},
+\end{equation}
+which follows from $(8 b_*^2 - 3)(1 - \sqrt{5/8}) = (10 + 16\sqrt{5/8})(1 - \sqrt{5/8}) = 6(b_* - 1)$.
+
+In the framework of~\cite[Theorem~3.5 and Lemma~15.9]{OAI26emw}, at each finite place $v \mid \ell$ of $E$ we use the normalized valuation $V := \nu_v / \log \ell$ (so $V(\ell) = 1$), and we assign a proximity radius $c_v \ge 0$, a weight $w_v \ge 0$, and a local spectral gain $\Psi_v$ measured relative to a chosen $\mathcal{O}_F$-flag basis (with normalized weights $n_v$ summing to $1$ over $v \mid \ell$). Define the set of \emph{active primes} $\mathcal{P}_{\mathrm{act}}$ to consist of every prime $\ell > 3$ with $m := v_\ell(N) \ge 2$, the prime $\ell = 3$ if $m_3 := v_3(N) \ge 3$, and the prime $\ell = 2$ if $m_2 := v_2(N) \ge 5$. A finite place $v \mid \ell$ is active if $\ell \in \mathcal{P}_{\mathrm{act}}$ and inactive otherwise (where we set $w_v = c_v = 0$). Once the conjugate rows span $E^2$ and the stability margin $\rho$ of~\cite[Lemma~15.8]{OAI26emw} exceeds $R_*/2$,~\cite[Theorem~3.5 and Lemma~15.9, (15.6)]{OAI26emw} give the global comparison
+\begin{equation}\label{eq:ln-S-upper}
+S := \sum_{v \text{ finite}} n_v (\Psi_v - w_v \log 2) \le R_*\bigl(2 h_{\mathrm{sp}} + \log(12 d) + B_* + 4\Theta_*\bigr) + 2\epsilon \sum_{v \text{ finite}} n_v w_v,
+\end{equation}
+where $d := [E : K]$, $h_{\mathrm{sp}}$ is the split height of $[L(z)]$, and $\epsilon \ge 0$ bounds the off-diagonal entries of the limit matrix in~\cite[Lemma~15.9]{OAI26emw}.
+
+The next three lemmas supply the split height, active-place gains, and inactive-place defects for $[L(z)]$. Their proofs, along with the stability and $d = 1$ frame-error verifications, are given in Appendix~\ref{app:ln-local}.
+
+\begin{lemma}[Field, conjugates, split height, and frame error]\label{lem:ln-split}
+The field $E = K(z)$ is totally imaginary and Galois over $\mathbb{Q}$, with $k := [E : F] = 2d$ where $d = [E : K]$ divides $12$. The projective point $[L(z)] \in \mathbb{P}^1(E)$ satisfies:
+\begin{enumerate}
+\item for every representative $\lambda \in E^2$ of $[L(z)]$, the conjugate rows $\{\tau(\lambda) : \tau \in \operatorname{Gal}(E/F)\}$ span $E^2$;
+\item at every complex embedding of $E$, half of the $k$ conjugate rows have split ratio of modulus $M^{-1}$ and half have split ratio of modulus $M$;
+\item the split height of $[L(z)]$ (\cite[Definition~15.7]{OAI26emw}) equals
+\begin{equation}\label{eq:ln-hsp}
+h_{\mathrm{sp}} = \frac{H - \log g}{12} + \frac{1}{2}\log(1 + M^{-2});
+\end{equation}
+\item in the limit matrix of~\cite[Lemma~15.9]{OAI26emw}, the off-diagonal entries vanish ($\epsilon = 0$) if $d \ge 2$, and have modulus at most $\epsilon = 2/M < 1/2$ if $d = 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{lemma}[Active-place proximity and Hensel gain]\label{lem:ln-active}
+At every active place $v \mid \ell$ with $m := v_\ell(N)$, there is a unique twelfth root of unity $\omega \in \mu_{12} \subset E$ with $V(z - \omega) \ge c$, where $c = m$ for $\ell > 3$, $c = m - 1$ for $\ell = 3$, and $c = m - 2$ for $\ell = 2$. Using a flag basis built on $[L(\omega)] \in \mathbb{P}^1(F)$ and the weight $w_v = t_v c_v$ of~\cite[Lemma~15.10]{OAI26emw},~\cite[Definition~3.2(iii)]{OAI26emw} holds with $c_v = c \log \ell$, $c_v \le w_v \le s_* c_v$, and $\Psi_v - w_v \log 2 \ge Y_* c_v$.
+\end{lemma}
+
+\begin{lemma}[Inactive-place defect bounds]\label{lem:ln-inactive}
+At every inactive finite place $v \mid \ell$ ($w_v = c_v = 0$), choosing the coordinate flag basis according to the smaller valuation of the entries of $L(z)$ yields~\cite[Definition~3.2(iii)]{OAI26emw} with $\Psi_v = -R_* \Delta_\ell \log \ell$, where we may take:
+\begin{enumerate}
+\item $\Delta_\ell = 0$ for $\ell > 3$ with $\ell \nmid D U$;
+\item $\Delta_\ell = (1 - \kappa_\ell/12)_+$ for $\ell > 3$ with $\ell \mid D$ and $\kappa_\ell := v_\ell(D)$;
+\item $\Delta_\ell = (1 - u_\ell/12)_+ \le \frac{11}{12} u_\ell$ for $\ell > 3$ with $\ell \mid U$ and $u_\ell := v_\ell(U)$;
+\item $\Delta_3 = 1$ for inactive $\ell = 3$ with $3 \nmid D U$, and $\Delta_3 = 3/2$ when $3 \mid D U$;
+\item $\Delta_2 = 2$ for inactive $\ell = 2$ with $2 \nmid D U$, and $\Delta_2 = 5/2$ when $2 \mid D U$.
+\end{enumerate}
+\end{lemma}
+
+\subsection{Global assembly and proof of Theorem~\ref{thm:ln-bound}}\label{sec:ln-assembly}
+
+Set $W := \sum_{v \text{ active}} n_v c_v$. By Lemma~\ref{lem:ln-active} and $\sum_{v \mid \ell} n_v = 1$,
+\begin{equation}\label{eq:ln-W}
+W = \log N - \log P_{>3}(N) - \delta_2 \log 2 - \delta_3 \log 3,
+\end{equation}
+where $\delta_2 = m_2$ if $m_2 \le 4$ and $\delta_2 = 2$ if $m_2 \ge 5$, while $\delta_3 = m_3$ if $m_3 \le 2$ and $\delta_3 = 1$ if $m_3 \ge 3$.
+
+In Appendix~\ref{app:ln-local}, we verify that~\eqref{eq:ln-contra} implies the stability condition $\rho > 57.7 > R_*/2$, and that in both cases $d \ge 2$ and $d = 1$ the frame-error term in~\eqref{eq:ln-S-upper} is absorbed into $R_* \log 144$, yielding
+\begin{equation}\label{eq:ln-S-clean}
+\frac{S}{R_*} \le \frac{H - \log g}{6} + \log(1 + M^{-2}) + \log 144 + B_* + 4\Theta_*.
+\end{equation}
+On the other hand, Lemmas~\ref{lem:ln-active} and~\ref{lem:ln-inactive} together with $Y_*/R_* = Q$ give
+\begin{equation}\label{eq:ln-S-lower}
+\frac{S}{R_*} \ge Q W - \sum_{\ell \text{ inactive}} \Delta_\ell \log \ell.
+\end{equation}
+Substituting~\eqref{eq:ln-W} and~\eqref{eq:ln-logN} into~\eqref{eq:ln-S-lower}, comparing with~\eqref{eq:ln-S-clean}, and moving $(H - \log g)/6$ to the left side, we obtain
+\begin{equation}\label{eq:ln-combined}
+\begin{aligned}
+\left(Q - \frac{1}{6}\right) H &\le C_{\mathrm{arch}} + \varepsilon_{\mathrm{rem}} + L_2 + L_3 \\
+&\quad + \sum_{\ell > 3,\; \ell \mid D U} \Delta_\ell \log \ell + Q \log P_{>3}(N) + \left(Q - \frac{1}{6}\right)\log g,
+\end{aligned}
+\end{equation}
+where $C_{\mathrm{arch}} := \log 144 + B_* + 4\Theta_* < 3.214910$, $\varepsilon_{\mathrm{rem}} := \log(1 + M^{-2}) + Q \cdot 10^{-68} < 10^{-11}$, and $L_2 < 1.966960$, $L_3 < 1.647919$ collect the active deductions and inactive defects at $\ell = 2, 3$ (checked across all branches of $m_2, m_3$ in Appendix~\ref{app:ln-local}).
+
+We now bound the prime-by-prime sum in~\eqref{eq:ln-combined} using $U g = |A|$ and the pairwise disjointness of the prime sets $\ell \mid U$, $\ell \mid D$, and $\ell \mid P_{>3}(N)$ from~\eqref{eq:ln-rel}:
+\begin{itemize}
+\item If $\ell > 3$ divides $U$, then $\ell \nmid D$ and $\ell \nmid P_{>3}(N)$. By Lemma~\ref{lem:ln-inactive}(3), the coefficient of $\log \ell$ is at most $\frac{11}{12} v_\ell(U) + (Q - \frac{1}{6}) v_\ell(g) \le \frac{11}{12}(v_\ell(U) + v_\ell(g)) = \frac{11}{12} v_\ell(|A|)$.
+\item If $\ell > 3$ divides $D$ and $\ell \nmid g$, then $\kappa_\ell = v_\ell(D) = v_\ell(y^p) \ge p \ge 13 > 12$. By Lemma~\ref{lem:ln-inactive}(2), $\Delta_\ell = 0$ and the coefficient of $\log \ell$ vanishes.
+\item If $\ell > 3$ divides $\gcd(g, D)$, then $\ell \nmid U$ and $\ell \nmid P_{>3}(N)$, and $v_\ell(g) \ge 2$ is even by Lemma~\ref{lem:ln-parity}(2). Lemma~\ref{lem:ln-inactive}(2) gives $\Delta_\ell \le \frac{11}{12} \le \frac{11}{24} v_\ell(g)$, so the coefficient of $\log \ell$ is at most
+\[
+\left(\frac{11}{24} + Q - \frac{1}{6}\right) v_\ell(g) < 0.5011\,v_\ell(g) < \frac{11}{12} v_\ell(|A|).
+\]
+\item If $\ell > 3$ divides $P_{>3}(N)$, then $\ell \mid g$ and $\ell \nmid D U$ by Lemma~\ref{lem:ln-parity}(1), so $\Delta_\ell = 0$ and the coefficient of $\log \ell$ is
+\[
+Q + \left(Q - \frac{1}{6}\right) v_\ell(g) \le \left(2Q - \frac{1}{6}\right) v_\ell(g) < 0.2523\,v_\ell(g) < \frac{11}{12} v_\ell(|A|).
+\]
+\item For every other prime $\ell \mid g$ (including $\ell \in \{2, 3\}$), the remaining coefficient of $\log \ell$ is $(Q - \frac{1}{6}) v_\ell(g) < \frac{11}{12} v_\ell(|A|)$.
+\end{itemize}
+Summing over all primes yields
+\begin{equation}\label{eq:ln-prime-sum}
+\sum_{\ell > 3,\; \ell \mid D U} \Delta_\ell \log \ell + Q \log P_{>3}(N) + \left(Q - \frac{1}{6}\right)\log g \le \frac{11}{12}\log |A|.
+\end{equation}
+Substituting~\eqref{eq:ln-prime-sum} and the numerical bounds on $C_{\mathrm{arch}}, \varepsilon_{\mathrm{rem}}, L_2, L_3$ into~\eqref{eq:ln-combined}, we find
+\[
+\left(Q - \frac{1}{6}\right) H < \frac{11}{12}\log |A| + 6.829790.
+\]
+Dividing by $Q - \frac{1}{6} = \frac{5}{6} - \sqrt{\frac{5}{8}} > 0.042763918$, we get
+\[
+H < 21.43552 \log |A| + 159.712 < 21.44 \log |A| + 160,
+\]
+contradicting~\eqref{eq:ln-contra}. This proves~\eqref{eq:ln-bound}.
+
+Finally, if $1 \le |A| \le 100$ and $p \ge 17$ is prime, then $x^2 = y^p + A \ge 2^{17} - 100 = 130\,972 > 0$, so $|x| \ge 362 \ge 1$. Substituting $|A| \le 100$ into~\eqref{eq:ln-bound} gives $p \log y < 21.44 \log 100 + 160 < 258.74$. Because $y \ge 2$, we obtain $p < 258.74/\log 2 < 373.3$, so $17 \le p \le 373$ and $y^p < 2^{374}$. This completes the proof of Theorem~\ref{thm:ln-bound}. \qed
+
+\section{Proofs of the classification theorems and Pillai's conjecture}\label{sec:main-proofs}
+
+\subsection{Proof of Theorem~\ref{thm:ln100}}\label{sec:proof-ln100}
+
+Let $p \ge 17$ be prime, $y \ge 2$, and $x \in \mathbb{Z}$ satisfy $0 < |x^2 - y^p| \le 100$. Set $A := x^2 - y^p$, so $1 \le |A| \le 100$ and $x^2 = y^p + A$. Since $y^p \ge 2^{17} = 131\,072 > 100$, we have $|x| \ge 1$. By Theorem~\ref{thm:ln-bound}, we have $p \log y < 258.74 < 300$. Thus $p$ is one of the $77$ primes in $[17, 431]$, and $y$ satisfies $2 \le y \le \lfloor (2^{433} - 1)^{1/p} \rfloor$.
+
+In Search~4 of Appendix~\ref{app:verify}, we test all $54\,264\,773$ pairs $(y, p)$ in this range by exact integer square roots. By~\eqref{eq:search4-hit}, the unique solution is $y^p = 2^{17} = 131\,072$ and $x^2 = 362^2 = 131\,044$, so $(|x|, y, p) = (362, 2, 17)$ with $x^2 - y^p = -28$, already listed in~\cite[\S 16]{BMS06} at $D = 28$.
+
+Now consider $x^2 - D = y^p$ with $1 \le D \le 100$ and prime $p \ge 17$. If $y \ge 2$, then $x^2 - y^p = D \in [1, 100]$. This has no solution, since the unique solution of~\eqref{eq:ln100} has $x^2 - y^p = -28 < 0$. If $y \le -2$, then $p \ge 17$ is odd, so $y^p = -|y|^p \le -2^{17} = -131\,072$, and hence $x^2 = D + y^p \le 100 - 131\,072 < 0$, a contradiction. Therefore $x^2 - D = y^p$ has no integer solution with $|y| \ge 2$ for any $1 \le D \le 100$ and prime $p \ge 17$ (Figure~\ref{fig:ln100}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_lebesgue_nagell.pdf}
+\caption{Negative-shift Lebesgue--Nagell equations $x^2 - D = y^p$ for $1 \le D \le 100$ and primes $p \ge 17$. Panel~(a): Barros~\cite{Bar10} resolved $74$ shifts, Siksek~\cite{Sik03} settled $D = 8$, and Lombardo~\cite{Lom26} settled $D \in \{2, 3, 5\}$, leaving $22$ shifts open in Barros's Tables~1.1--1.2. Panel~(b): Theorem~\ref{thm:ln100} uniformly closes all $26$ Barros intervals with no solutions satisfying $|y| \ge 2$ (preserving inner frames on $D \in \{2, 3, 5, 8\}$); on the opposite side $y^p - x^2 = D$, the blue frame at $D = 28$ marks the unique solution $2^{17} - 362^2 = 28$.}
+\label{fig:ln100}
+\end{figure}
+
+In~\cite[Theorem~1.1]{Bar10}, the equation is written $x^2 + D_{\mathrm{Barros}} = y^n$ with $D = -D_{\mathrm{Barros}}$. For $1 \le D \le 100$, the only open exponents are prime divisors $p \mid n$ in $10^8 < p \le p_{\max}$ (the $8$ shifts of Table~1.1) or $13 < p \le p_{\max}$ (the $18$ shifts of Table~1.2). Every such prime satisfies $p \ge 17$. Any solution $(x, y, n)$ with $|y| \ge 2$ and $p \mid n$ would yield a solution $(x, y^{n/p}, p)$ of $x^2 - D = Y^p$ with $|y^{n/p}| \ge 2$, which we have ruled out. We thus close all $26$ intervals of~\cite[Tables~1.1 and~1.2]{Bar10}, recovering the high-exponent ($p \ge 17$) cases for $D = 8$~\cite[Theorem~1]{Sik03} and $D \in \{2, 3, 5\}$~\cite[Theorem~1.1]{Lom26} (and combining with~\cite[Theorem~1.1(2)]{Bar10} for $p \le 13$ and $|y| \le 1$, we recover~\cite[Theorem~1.1]{Lom26} in full). \qed
+
+\subsection{Proof of Theorem~\ref{thm:pillai14}}\label{sec:proof-pillai14}
+
+Let $u < v$ be proper powers with $v - u = k \in \{1, \dots, 14\}$. If at least one of $u, v$ is a square, by Proposition~\ref{prop:squares} (Appendix~\ref{app:squares}) we have the complete list of $25$ square-present value pairs.
+
+Suppose instead that neither $u$ nor $v$ is a square. By~\eqref{eq:cubes-gap}--\eqref{eq:nonsq-regime}, $(u, v)$ is a pair of odd-prime powers $\{x^p, y^q\}$ with $x, y \ge 2$, $p \ge 5$ prime, and $q \ge 3$ prime. By Theorem~\ref{thm:dihedral},~\eqref{eq:dihedral-14}, we have $\max(u, v) < 2^{90}$ if $q \ge 5$, $\max(u, v) < 2^{126}$ if $p \ge 7$ and $q = 3$, and $\max(u, v) < 2^{215}$ (so $x < 2^{43}$) if $p = 5$ and $q = 3$. By Searches~1--3 of Appendix~\ref{app:verify} (equations~\eqref{eq:search2-hits} and~\eqref{eq:search3-hit}), these three ranges contain exactly $3$ value pairs:
+\begin{align*}
+(125, 128) &= (5^3, 2^7) \quad (k = 3), \\
+(27, 32)   &= (3^3, 2^5) \quad (k = 5), \\
+(2187, 2197) &= (3^7, 13^3) \quad (k = 10).
+\end{align*}
+
+Taking the disjoint union of these $3$ non-square pairs with the $25$ square-present pairs of Proposition~\ref{prop:squares}, we have the $28$ proper-power pairs of Table~\ref{tab:pillai14}, independently checked up to $100\,000$ in Appendix~\ref{app:verify}. From Table~\ref{tab:pillai14}, we see that $k = 6$ and $k = 14$ have count $0$ while every other $k \in \{1, \dots, 14\}$ has count at least $1$. Also, $k = 2$, $k = 3$, and $k = 10$ have unique proper-power pairs $(25, 27)$, $(125, 128)$, and $(2187, 2197)$. Adjoining $u = 1$ adds only $(1, 4)$, $(1, 8)$, and $(1, 9)$ at $k = 3, 7, 8$, so neither $k = 6$ nor $k = 14$ has a solution. \qed
+
+\subsection{Proof of Corollary~\ref{cor:pillai-eff}}\label{sec:proof-cor}
+
+Fix a positive integer $k$ and let $x, y, a, b \ge 2$ be integers with $x^a - y^b = k$. We check the four cases.
+
+\begin{enumerate}
+\item \emph{Neither $x^a$ nor $y^b$ is a square.} Both $a$ and $b$ are odd integers at least $3$. If both $x^a$ and $y^b$ are cubes, write $x^a = u^3$ and $y^b = v^3$ with integers $u > v \ge 2$. Then
+\[
+k = u^3 - v^3 = (u - v)(u^2 + u v + v^2) > 3 v^2,
+\]
+so $v < (k/3)^{1/2}$ and $x^a = v^3 + k < (k/3)^{3/2} + k < 2^{89} k^{43}$. Otherwise, at least one exponent has a prime divisor $p \ge 5$ and the other has an odd prime divisor $q \ge 3$. Writing $\{x^a, y^b\} = \{X^p, Y^q\}$ with $X, Y \ge 2$, from Theorem~\ref{thm:dihedral} we have $\max(x^a, y^b) < 2^{89} k^{43}$.
+
+\item \emph{Both $x^a$ and $y^b$ are squares.} Write $x^a = X^2$ and $y^b = Y^2$ with $X > Y \ge 2$. Since $Y \le X - 1$, we have $k = X^2 - Y^2 \ge 2X - 1$, so $2X \le k + 1$ and $\max(x^a, y^b) = X^2 \le ((k + 1)/2)^2$.
+
+\item \emph{Exactly one of $x^a, y^b$ is a square, and the other exponent has a prime divisor $p \ge 13$.} Write the square as $X^2$ ($X \ge 2$) and the non-square as $Y^p$ ($Y \ge 2$), so $X^2 = Y^p + A$ with $A \in \{k, -k\}$. By Theorem~\ref{thm:ln-bound}, we have $p \log Y < 21.44 \log k + 160$, so $Y^p < e^{160} k^{21.44}$ and $\max(x^a, y^b) \le Y^p + k < e^{160} k^{21.44} + k$.
+
+\item \emph{Remaining case.} Exactly one of $x^a, y^b$ is a square $X^2$ ($X \ge 2$) and the exponent of the other is an odd integer at least $3$ whose prime factors all lie in $\{3, 5, 7, 11\}$. Pick any prime divisor $p \in \{3, 5, 7, 11\}$ of that exponent and write the non-square as $Y^p$ ($Y \ge 2$). Then $f(X) = Y^p$ for $f(T) := T^2 \pm k \in \mathbb{Z}[T]$. Over $\mathbb{Q}$, $f$ has $r = 2$ simple roots $\pm \sqrt{\mp k}$. In the notation of~\cite[\S 2.1--\S 2.2]{BBGMOS23} (with $K = \mathbb{Q}$, $d = 1$, $|D_K| = 1$, $S = \{\infty\}$, $s = 1$, $Q_S = 1$, $b = 1$, $N_S(b) = 1$, $m = p \ge 3$, $f^* = f$, and $H(f^*) = \max(1, k) = k$), we have $m_1 = m_2 = p$ and $\gcd(m_1, m_2) = p \ge 3$. By~\cite[Theorem~2.1(ii), (2.9)]{BBGMOS23}, we have
+\begin{equation}\label{eq:superelliptic}
+\begin{aligned}
+\log X = h(X) &\le (6 r s)^{14 m^3 r^3 s} |D_K|^{2 m^2 r^2} H(f^*)^{8 d m^2 r^3} Q_S^{3 m^2 r^2} N_S(b)^{2 m^2 r^2} \\
+&= 12^{112 p^3} k^{64 p^2},
+\end{aligned}
+\end{equation}
+and $\max(x^a, y^b) \le X^2 + k$ since $Y^p = X^2 \pm k$.
+\end{enumerate}
+
+Since every integer $m \ge 4$ has at most $\lfloor \log_2 m \rfloor - 1$ representations as a proper power, from these four bounds we conclude that~\eqref{eq:pillai} has only finitely many effectively bounded solutions $(x, y, a, b)$. \qed
+
+\section{Discussion}\label{sec:discussion}
+
+Using the polynomial-size spectral bounds of Theorems~\ref{thm:dihedral} and~\ref{thm:ln-bound} in place of the six-fold exponential tower of explicit $abc$ inequalities, we reduce Pillai's equation at small gaps from qualitative finiteness to an exact finite classification. Two bottlenecks mark where our methods stop.
+
+First, for larger Pillai gaps $k \ge 15$, the computational bottleneck sits at $(p, q) = (5, 3)$. For $k \le 14$, from the excess $s + t - 1/6 = 1831/300000$ in~\eqref{eq:rate-table} we have $M < 2^{215}$, or $x < 2^{43}$, which we exhaust quickly with the sieve of Appendix~\ref{app:verify}. At larger $k$, the general exponent $43$ in $M < 2^{89} k^{43}$ grows fast, though the prime-by-prime accounting of Section~\ref{sec:dihedral-assembly} still applies whenever the largest prime factor of $k$ is small.
+
+Second, in Corollary~\ref{cor:pillai-eff}, every regime except squares against $p \in \{3, 5, 7, 11\}$ now has a polynomial bound in $k$. For those four exponents we still rely on the double-exponential superelliptic estimate~\eqref{eq:superelliptic} of~\cite{BBGMOS23}. Proving polynomial-size height bounds for $x^2 = y^p + A$ at $p \in \{3, 5, 7, 11\}$ would remove the last non-polynomial regime in Pillai's conjecture, and might also sharpen the exponents $43$ and $21.44$ in Theorems~\ref{thm:dihedral} and~\ref{thm:ln-bound}.
+
+\begin{openquestion}[Classification of Pillai gaps through $k = 100$]\label{oq:gaps100}
+Determine the exact list of proper-power pairs $(u, v)$ with $v - u = k$ for every $15 \le k \le 100$, and identify all missing gaps in this range.
+\end{openquestion}
+
+\begin{conjecture}[Uniform polynomial-size height bound for Pillai's equation]\label{conj:poly-pillai}
+There exist explicit absolute constants $C, \kappa > 0$ such that every integer solution of $x^a - y^b = k$ with $x, y, a, b \ge 2$ and $k \ge 1$ satisfies
+\[
+\max(x^a, y^b) \le C k^{\kappa}.
+\]
+\end{conjecture}
+
+\appendix
+
+\section{Exact finite verification and Chinese remainder sieve}\label{app:verify}
+
+The finite searches required by Theorems~\ref{thm:pillai14} and~\ref{thm:ln100} consist of four exhaustive checks executed in exact integer arithmetic (multiple-precision integers for all powers and roots, and exact modular arithmetic inside the sieve). The verification code and output transcript are archived alongside this paper.
+
+\subsection{Ranges and elementary searches}\label{app:verify-elem}
+
+For an integer $L \ge 2$ and a prime $e < L$, define
+\[
+b(L, e) := \left\lfloor (2^L - 1)^{1/e} \right\rfloor.
+\]
+The powers $z^e < 2^L$ with $z \ge 2$ are enumerated by $e < L$ and $2 \le z \le b(L, e)$. For every prime $e$, the verification checks $b(L, e)^e \le 2^L - 1 < (b(L, e) + 1)^e$ directly in exact integer arithmetic; trial division up to the square root suffices for primality throughout these ranges.
+
+Any non-square proper power has a representation with an odd prime exponent. Because distinct cubes of integers at least $2$ differ by at least $19 > 14$, the non-square pairs in Theorem~\ref{thm:pillai14} fall into Searches~1--3 below. Allowing squares inside the searches is harmless, and we apply no coprimality filter so common divisors such as $g = 8$ remain covered at the original bases.
+
+\begin{enumerate}
+\item \emph{Search 1 (both exponents at least $5$).} By Theorem~\ref{thm:dihedral}, we have $M < 2^{90}$. Sorting all distinct powers $z^e < 2^{90}$ with prime $e \ge 5$ and checking every successor within $+14$ inspects $270\,072$ distinct powers and finds no pairs.
+
+\item \emph{Search 2 (a cube and a prime power of exponent at least $7$).} By Theorem~\ref{thm:dihedral}, we have $M < 2^{126}$. For each $z^e < 2^{126}$ with prime $e \ge 7$, we test the adjacent cubes for a positive difference at most $14$. Checking all $266\,170$ base-exponent pairs produces exactly
+\begin{equation}\label{eq:search2-hits}
+(125, 128) = (5^3, 2^7), \qquad (2187, 2197) = (3^7, 13^3).
+\end{equation}
+
+\item \emph{Search 3 (a cube and a fifth power).} By Theorem~\ref{thm:dihedral}, we have $M < 2^{215}$, so the fifth power has base $2 \le z < 2^{43}$. We cover this range via the Chinese remainder sieve of Section~\ref{app:verify-sieve}.
+
+\item \emph{Search 4 (a square and a prime power of exponent at least $17$).} For $0 < |x^2 - y^p| \le 100$, by Theorem~\ref{thm:ln-bound} we have $p \log y < 258.74 < 300 < 433\log 2$. Enumerating $y^p < 2^{433}$ across all $77$ primes $17 \le p \le 431$ and testing adjacent squares by exact integer square roots across all $54\,264\,773$ pairs $(y, p)$ returns the single value pair
+\begin{equation}\label{eq:search4-hit}
+(131\,044, 131\,072) = (362^2, 2^{17}).
+\end{equation}
+Only $131\,072 = 2^{17}$ is a prime power of exponent at least $17$, since $131\,044 = 2^2 \cdot 181^2$.
+\end{enumerate}
+
+For each adjacent-root check of degree $j \in \{2, 3\}$ on a candidate power $T$, we compute $r := \lfloor T^{1/j} \rfloor$. If $r^j < T$, we check $T - r^j$ and $(r + 1)^j - T$ by exact exponentiation. No further $j$-th power can lie within the gap limit: consecutive cubes from $5^3$ onward differ by more than $14$, and consecutive squares from $362^2$ onward differ by more than $100$, while the smallest candidates tested are $T = 128$ and $T = 131\,072$. If $r^j = T$, equality itself is excluded and we verify that $T - (r - 1)^j$ exceeds the gap bound.
+
+\subsection{Chinese remainder sieve for fifth powers against cubes}\label{app:verify-sieve}
+
+For each of the $28$ nonzero integers $\delta$ with $1 \le |\delta| \le 14$, we seek all integers $2 \le z < 2^{43}$ such that $z^5 + \delta$ is a cube. For any modulus $m$, define the admissible residue set
+\[
+S_m(\delta) := \bigl\{r \in \{0, \dots, m - 1\} : r^5 + \delta \equiv t^3 \pmod{m} \text{ for some } 0 \le t < m\bigr\}.
+\]
+We construct $S_m(\delta)$ by marking every cube residue modulo $m$ (including $0$) and testing all $r \in \{0, \dots, m - 1\}$. Choose the nine pairwise coprime sieve moduli
+\[
+7,\; 9,\; 13,\; 19,\; 31,\; 37,\; 43,\; 61,\; 67,
+\]
+whose product is $P = 3\,136\,707\,439\,047 < 2^{42}$. For each modulus $m$ in this list, let $u_m$ be the smallest positive multiple of $P/m$ congruent to $1 \pmod{m}$. We form two partial-sum lists of $\sum r_m u_m \bmod P$ with $r_m \in S_m(\delta)$: one over the first five moduli and one over the last four. Adding every entry of the first list to every entry of the second modulo $P$ enumerates every admissible residue modulo $P$ exactly once. In particular, for $\delta = \pm 12$ we find $S_{31}(\pm 12) = \emptyset$, so $z^5 \pm 12 = t^3$ has no solution even modulo $31$.
+
+For each resulting least nonnegative residue $r \pmod{P}$, we step through every $z = r + j P$ with $j \ge 0$ and $2 \le z < 2^{43}$, filtering by cube-residue membership modulo each of the nine composite moduli
+\begin{gather*}
+73 \cdot 79 \cdot 97, \qquad 103 \cdot 109 \cdot 127, \qquad 139 \cdot 151, \qquad 157 \cdot 163, \qquad 181 \cdot 193, \\
+199 \cdot 211, \qquad 223 \cdot 229, \qquad 241 \cdot 271, \qquad 277 \cdot 283.
+\end{gather*}
+For every surviving $z$, we compute $z^5 + \delta > 0$ (as $2^5 > 14$) in exact multiple-precision arithmetic and test whether it equals the cube of its integer cube root. Every integer solution satisfies all modular congruences and is tested exactly. The unique solution found is
+\begin{equation}\label{eq:search3-hit}
+(27, 32) = (3^3, 2^5).
+\end{equation}
+
+\subsection{Direct check of small values}\label{app:verify-small}
+
+As an independent check, enumerating $1$ and all powers $z^2, z^3, \dotsc \le 100\,000$ for $2 \le z \le \lfloor \sqrt{100\,000} \rfloor$ and testing all differences at most $14$ produces exactly the $28$ proper-power pairs of Table~\ref{tab:pillai14} together with the $3$ unit pairs $(1, 4)$, $(1, 8)$, and $(1, 9)$ of Theorem~\ref{thm:pillai14}(3).
+
+\section{Square-present accounting and remarks on Barros's tables}\label{app:squares}
+
+\begin{proposition}[Classification of square-present differences $1 \le k \le 14$]\label{prop:squares}
+Let $1 \le k \le 14$, and let $u < v$ be positive proper powers ($u \ge 4$) with $v - u = k$ such that at least one of $u, v$ is a square. Then the complete list of value pairs $(u, v)$ is:
+\begin{itemize}
+\item $k = 1$: $(8, 9)$;
+\item $k = 2$: $(25, 27)$;
+\item $k = 3$: none;
+\item $k = 4$: $(4, 8)$, $(32, 36)$, $(121, 125)$;
+\item $k = 5$: $(4, 9)$;
+\item $k = 6$: none;
+\item $k = 7$: $(9, 16)$, $(25, 32)$, $(121, 128)$, $(32761, 32768)$;
+\item $k = 8$: $(8, 16)$, $(97336, 97344)$;
+\item $k = 9$: $(16, 25)$, $(27, 36)$, $(216, 225)$, $(64000, 64009)$;
+\item $k = 10$: none;
+\item $k = 11$: $(16, 27)$, $(25, 36)$, $(3125, 3136)$, $(3364, 3375)$;
+\item $k = 12$: $(4, 16)$, $(2197, 2209)$;
+\item $k = 13$: $(36, 49)$, $(243, 256)$, $(4900, 4913)$;
+\item $k = 14$: none.
+\end{itemize}
+If $u = 1$ is allowed, exactly three additional square-present pairs arise: $(1, 4)$ at $k = 3$, $(1, 8)$ at $k = 7$, and $(1, 9)$ at $k = 8$.
+\end{proposition}
+
+\begin{proof}
+Every square-present pair $(u, v)$ with $v - u = k$ belongs to at least one of the three cases of~\eqref{eq:sq-regime}.
+
+\emph{Case 1: $x^2 - y^2 = k$ ($x > y \ge 1$).} We write $k = (x - y)(x + y) = a b$ with $1 \le a < b$ of matching parity, so $x = (a + b)/2$ and $y = (b - a)/2$. Listing all same-parity factorizations of $k \in \{1, \dots, 14\}$ yields the complete set of pairs $(y^2, x^2)$ with $y \ge 1$:
+\begin{equation}\label{eq:sq-sq}
+(1, 4)_{3},\quad (4, 9)_{5},\quad (9, 16)_{7},\quad (1, 9)_{8},\quad (16, 25)_{9},\quad (25, 36)_{11},\quad (4, 16)_{12},\quad (36, 49)_{13},
+\end{equation}
+where subscripts record $k$, and no solutions occur for $k \in \{1, 2, 4, 6, 10, 14\}$. Restricting to $y \ge 2$ drops $(1, 4)$ and $(1, 9)$.
+
+\emph{Case 2: $x^2 + k = y^n$ ($x \ge 1$, $y \ge 2$, $n \ge 3$).} By~\cite[Theorem~1 and \S 16]{BMS06}, all integer solutions $(|x|, |y|, n)$ in this range with $1 \le k \le 14$ are:
+\begin{itemize}
+\item $k = 2$: $(5, 3, 3) \mapsto (25, 27)$;
+\item $k = 4$: $(2, 2, 3) \mapsto (4, 8)$ and $(11, 5, 3) \mapsto (121, 125)$;
+\item $k = 7$: $(1, 2, 3) \mapsto (1, 8)$ (with $u = 1$), $(3, 2, 4) \mapsto (9, 16)$, $(5, 2, 5) \mapsto (25, 32)$, $(11, 2, 7) \mapsto (121, 128)$, and $(181, 32, 3)$, $(181, 8, 5)$, $(181, 2, 15)$ (all representing $(32761, 32768)$);
+\item $k = 11$: $(4, 3, 3) \mapsto (16, 27)$ and $(58, 15, 3) \mapsto (3364, 3375)$;
+\item $k = 12$: $(2, 2, 4) \mapsto (4, 16)$ (already in Case~1);
+\item $k = 13$: $(70, 17, 3) \mapsto (4900, 4913)$;
+\item $k \in \{1, 3, 5, 6, 8, 9, 10, 14\}$: no solutions with $x \ge 1$ and $y \ge 2$. At $k = 1$ the solution $(0, 1, n)$ has $x = 0$, at $k = 8$ the solution $(0, 2, 3)$ has $x = 0$, and at $k = 6$ the absence of solutions with $n \ge 3$ also appears in~\cite[Result~1]{Coh93}.
+\end{itemize}
+
+\emph{Case 3: $x^2 - k = y^n$ ($x \ge 1$, $y \ge 1$, $n \ge 3$).} If $n$ is even, then $u = (y^{n/2})^2$ is already listed in Case~1. Suppose therefore that $n \ge 3$ is odd, pick an odd prime divisor $p \mid n$, and set $Y := y^{n/p} \ge 1$, so $x^2 - k = Y^p$. If $Y = 1$, then $x^2 = k + 1$, giving only $(1, 4)$ at $k = 3$ and $(1, 9)$ at $k = 8$ (both with $u = 1$). Assume now $Y \ge 2$.
+\begin{itemize}
+\item For the $9$ values $k \in \{1, 4, 6, 7, 9, 11, 12, 13, 14\}$,~\cite[Theorem~1.1 and Table~A.1]{Bar10} settle $x^2 - k = y^n$ completely for all $n \ge 2$. For $n = 3$, all integral points on the Mordell curves $x^2 = y^3 + k$ ($1 \le k \le 14$) are independently confirmed by~\cite[\S 5]{BG15} and~\cite[p.~1]{BG15d} (at $k = 12$,~\cite[p.~1, $k = 12$]{BG15d} gives $(y, x) \in \{(-2, \pm 2), (13, \pm 47)\}$, correcting the misprint noted in Remark~\ref{rem:barros-typos}). Collecting every solution with $y \ge 2$ and odd $n \ge 3$ yields:
+\begin{align*}
+k = 1 &:\; (3, 2, 3) \mapsto (8, 9), & k = 11 &:\; (56, 5, 5) \mapsto (3125, 3136), \\
+k = 4 &:\; (6, 2, 5) \mapsto (32, 36), & k = 12 &:\; (47, 13, 3) \mapsto (2197, 2209), \\
+k = 9 &:\; (6, 3, 3), (15, 6, 3), (253, 40, 3), & k = 13 &:\; (16, 3, 5) \mapsto (243, 256),
+\end{align*}
+where the three triples at $k = 9$ map to $(27, 36)$, $(216, 225)$, and $(64000, 64009)$ (note that $(5, 2, 4) \mapsto (16, 25)$ has even $n$ and belongs to Case~1), and none for $k \in \{6, 7, 14\}$.
+\item For the remaining $5$ values $k \in \{2, 3, 5, 8, 10\}$ (which appear in~\cite[Table~1.2]{Bar10}, none in Table~1.1),~\cite[Theorem~1.1(2) and Table~A.2]{Bar10} classify every solution with odd $n \ge 3$, $y \ge 2$, and $n$ divisible by a prime $p \le 13$ or $p > p_{\max}$ (with all cubic rows confirmed against~\cite[p.~1]{BG15d}). These give only $k = 8$: $(4, 2, 3) \mapsto (8, 16)$ and $(312, 46, 3) \mapsto (97336, 97344)$, and none for $k \in \{2, 3, 5, 10\}$. For prime divisors $p$ in the open intervals $13 < p \le p_{\max}$ (so $p \ge 17$), Theorem~\ref{thm:ln100} shows that $x^2 - k = Y^p$ has no solution with $Y \ge 2$ (also following from~\cite[Theorem~1.1]{Lom26} for $k \in \{2, 3, 5\}$ and~\cite[Theorem~1]{Sik03} for $k = 8$).
+\end{itemize}
+Forming the union of Cases~1--3 and removing duplicates (such as $(4, 16)$ at $k = 12$ and $(9, 16)$ at $k = 7$) yields the exact list of Proposition~\ref{prop:squares}.
+\end{proof}
+
+\begin{remark}[Small-exponent typesetting errors in~\cite{Bar10}, Appendix~A]\label{rem:barros-typos}
+Direct inspection of the printed tables in~\cite[Tables~A.1 and~A.2]{Bar10} (in Barros's sign convention $D_{\mathrm{Barros}} = -D$) uncovers three small-exponent misprints:
+\begin{enumerate}
+\item at $D_{\mathrm{Barros}} = -12$ in Table~A.1, the printed triple $(47, 1 \pm 3, 2)$ is a misprint for the Mordell-curve solution $(47, 13, 3)$ ($47^2 - 12 = 2197 = 13^3$, confirmed by~\cite[\S 5]{BG15} and~\cite[p.~1, $k = 12$]{BG15d});
+\item at $D_{\mathrm{Barros}} = -64$ in Table~A.1, $(1, \pm 15, 2)$ is a misprint for $(17, \pm 15, 2)$ ($17^2 - 64 = 15^2$);
+\item at $D_{\mathrm{Barros}} = -82$ in Table~A.2, the trivial family $(8, -1, n)$ with $n$ odd is a misprint for $(9, -1, n)$ with $n$ odd ($9^2 - 82 = -1$).
+\end{enumerate}
+\end{remark}
+
+\section{Local dihedral estimates}\label{app:dihedral-local}
+
+In this appendix we prove all five parts of Proposition~\ref{prop:dihedral-local}. Throughout, $a = B + C$ is the primitive sum~\eqref{eq:dihedral-setup} with $M \ge 2^{13} A$, and at any prime $\ell$ dividing one of $a, B, C$, we write $m$ for its positive valuation in that term.
+
+\subsection{Proof of parts~(1) and~(2): measured primes away from $a$ and $g$}\label{app:dihedral-measured}
+
+\emph{Short flags at order five.} Suppose $\ell > 3$ divides $B$ with $\ell \nmid g$, so $m = v_\ell(B) \ge p \ge 5$. By the local computation in~\cite[proof of Lemma~5.3]{OAI26beal}, each of the six points~\eqref{eq:dihedral-points} has contact $c = m/2$ with a short flag, and we may choose the first-order parameter $d = c - 1$. At $m = 5$, choose the weight $w = 21/20$. The two breakpoints of~\cite[(5.2)]{OAI26beal} are $z_1 = 10/7$ and $z_2 = 50/21$, which satisfy $1 \le z_1 \le 2 \le z_2 \le 5$ and $w \le c/2$. Setting $S_0 := \frac{1}{2}\log(2/\sqrt{3})$, we obtain
+\begin{equation}\label{eq:order5-gain}
+\frac{13}{10} g_v = \frac{21}{20}\left(\log\frac{500}{147} - \frac{1}{2}\log 10 - S_0\right) + \frac{21}{10} - \frac{3}{4} - \frac{1}{2} > \frac{17}{20}.
+\end{equation}
+Here the logarithmic expression inside the parentheses is positive because
+\[
+3 \cdot 500^4 - 400 \cdot 147^4 = 720\,447\,600 > 0.
+\]
+From~\eqref{eq:order5-gain}, we deduce $g_v > 17/26 > 5(0.13075) = 523/800$, since $17/26 - 523/800 = 1/10400 > 0$. Each unit increase in $m$ raises both $c$ and $d$ by $1/2$. Raising $w$ by $1/4$ at each step adds at least $0.29349/2 = 0.146745$ to $g_v$ by~\cite[Lemma~5.1]{OAI26beal}. Because
+\[
+5(0.13075) + 2(0.146745) = 0.94724 > 0.94710 = 7(0.13530),
+\]
+we obtain $g_v \ge s m$ in every applicable row of~\eqref{eq:rate-table}.
+
+For $\ell > 3$ dividing $C$ with $\ell \nmid g$, we apply~\cite[(5.1) and Lemma~5.3]{OAI26beal} at order $3$, or at order $4$ when $q \ge 5$. This yields rates $0.04202$ and $0.05112$ with step increments at least $0.107545/2$ per unit increase in $m$, so $\lambda_\ell \le 0$. If all three terms are units at $\ell > 3$, the same lemma gives gain $0$, proving part~(1).
+
+\emph{Primes $2$ and $3$ away from $a$ and $g$.} For $B$, the order-four target with linear increments in~\cite[Lemmas~6.1 and~6.4]{OAI26beal} is
+\[
+4(0.12199) + (m - 4)(0.146745).
+\]
+Replacing this target by $s m$ costs less than $0.020$ at $m = 5$ for $s = 0.13075$ and at $m = 7$ for $s = 0.13530$, and the difference decreases for larger $m$. For $C$, the target $t m$ is already bounded by those lemmas. At $\ell = 2$ with $2 \nmid a g$, the saving is at least $0.3065 - 0.020$ when $2 \mid B$ and at least $0.3081$ when $2 \mid C$. At $\ell = 3$ with $3 \nmid a g$, the loss is at most $7/78 + 0.020$, including the case of three units. This proves~\eqref{eq:primes-23-away} and part~(2).
+
+\subsection{Proof of part~(3): primes dividing the reduced difference $a$}\label{app:dihedral-diff}
+
+Throughout this subsection we use weight zero. In the notation of~\cite[\S 4.3]{OAI26beal}, $\partial$ denotes the first-order derivative coefficient relative to a bracket. For an integral chart coordinate $s_v$ satisfying $v(\partial s_v) \ge -L$ with $L \ge 0$, from~\cite[Lemma~5.2]{OAI26beal} we have
+\begin{equation}\label{eq:zero-weight}
+g_v \ge -\frac{5 L}{13} + \begin{cases}
+\frac{5}{13}\min(L, 1/2) & \ell = 2, \\
+\frac{4}{13}\min(L, 1/3) & \ell = 3, \\
+0 & \ell > 3.
+\end{cases}
+\end{equation}
+
+\emph{Case $\ell > 3$, $\ell \mid a$.} Since $(1 - r)(1 + r) = a/C$, the factors $1 - r$ and $1 + r$ have valuations $0$ and $m$ in some order, so $U_0 \in \{U, U^{-1}\}$ satisfies $v(U_0) = m/3$. Both root extensions are tame at $\ell > 3$, so by~\cite[Lemma~4.1]{OAI26beal} we have $v(\partial U_0) \ge m/3 - 1$. The coordinate matrix has unramified entries and unit determinant, so a chart with unit denominator allows $L = (1 - m/3)_+$. Substituting into~\eqref{eq:zero-weight}, we have
+\begin{equation}\label{eq:defect-large}
+\lambda_\ell \le \frac{5}{13}\left(1 - \frac{m}{3}\right)_+ \le \frac{10}{39} \qquad (\ell > 3,\; \ell \mid a).
+\end{equation}
+
+\emph{Case $\ell = 3$, $3 \mid a$.} Again $U_0 \in \{U, U^{-1}\}$ has valuation $m/3$, and $U_0^3$ lies in a tame extension of $\mathbb{Q}_3$. Since $v(\partial \log(U_0^3)) \ge -1$, dividing by $3$ we have $v(\partial U_0) \ge m/3 - 2$. By the integral chart estimate in~\cite[(6.2) and the calculation preceding Lemma~6.4]{OAI26beal}, we may choose $L = \max(1/2, 3/2 - m/3) \le 7/6$. Substituting into~\eqref{eq:zero-weight}, we have
+\begin{equation}\label{eq:defect-three}
+\lambda_3 \le \frac{27}{78} \qquad (3 \mid a).
+\end{equation}
+
+\emph{Case $\ell = 2$, $2 \mid a$.} If $m = 1$, then $(1 - r)(1 + r) = a/C$ has valuation $1$ and $(1 + r) + (1 - r) = 2$, so both $1 \pm r$ have valuation $1/2$ and $U$ is a unit. Applying the polynomial rule of~\cite[Lemma~4.1]{OAI26beal} to $r^2 + B/C = 0$, we have $v(\partial r) \ge -1$. Applying the same rule to $(1 - r) U^3 = 1 + r$, we find
+\[
+3 U^2 (1 - r)\,\partial U - (1 + U^3)\,\partial r \in \mathcal{O}_{\mathbb{C}_2}.
+\]
+Since $1 + U^3 = 2/(1 - r)$ also has valuation $1/2$, we have $v(\partial U) \ge -1$. The coordinate matrix is unimodular at $2$ with unramified entries, so a chart with unit denominator lets us take $L = 1$, and from~\eqref{eq:zero-weight} we have $g_v \ge -5/26$. By~\cite[\S 3.3]{OAI26beal}, the finite height correction is $\delta_v = \min(v(1 + r), v(1 - r))/3 = 1/6$. The net loss is at most $5/26 - 1/6 = 1/39$.
+
+If $m = 2$, write $r = 1 + 2h$. Then $h^2 + h + a/(4C) = 0$ has separable reduction modulo $2$, so $h$ and $1 + h$ are unramified units. Hence $U^3$ and its cube roots are unramified units, and we can take $L = 0$ on an integral chart. If $m \ge 3$, we invoke~\cite[Lemma~6.1]{OAI26beal} at the unmeasured term. In every subcase,
+\begin{equation}\label{eq:defect-two}
+\lambda_2 \le \frac{1}{39} \qquad (2 \mid a),
+\end{equation}
+which proves~\eqref{eq:defect-summary} and part~(3).
+
+\subsection{Proof of parts~(4) and~(5): common-divisor primes $\ell \mid g$}\label{app:dihedral-gcd}
+
+\emph{Part~(4): $A = g = 8$ ($a = 1$, $q = 3$, $v_2(y^3) = 3$).} Every local bound away from $\ell = 2$ stands unchanged. At $\ell = 2$, the measured term $B$ has valuation $m = p v_2(x) - 3 \ge 2$. If $m \ge 4$, replacing the order-four target by $s m$ costs at most $4(0.13530 - 0.12199) < 0.054$, which is absorbed by the saving of~\cite[Lemma~6.1]{OAI26beal} (in particular, if $p \ge 7$ then $m = p v_2(x) - 3 \ge 4$ holds automatically, so $\lambda_2 < 0$). Since $p \ge 5$ is prime, $m = 3$ cannot occur.
+
+If $m = 2$ (which happens only for $p = 5$ and $v_2(x) = 1$), then $v(r) = 1$. Choosing compatible brackets, $r^2$ is rational of valuation $2$, so by~\cite[Lemma~4.1]{OAI26beal} we have $v(\partial(r^2)) \ge 1$ (in fact $\ge 2$) and $v(\partial r) \ge -1$. Here $1 - r$ is a unit and $1 + U^3 = 2/(1 - r)$ has valuation $1$. From $3 U^2 (1 - r)\,\partial U - (1 + U^3)\,\partial r \in \mathcal{O}_{\mathbb{C}_2}$, we deduce $v(\partial U) \ge 0$. Thus the zero-weight gain is nonnegative, and $\lambda_2 \le 2(0.13530) = 0.27060$, proving part~(4).
+
+\emph{Part~(5): arbitrary $\ell \mid g$ under the first row of~\eqref{eq:rate-table}.} If $\ell \mid a$ (which occurs when $v_\ell(x^p) = v_\ell(y^q)$ and $\ell \mid (B + C)$), then by Proposition~\ref{prop:dihedral-local}(3) (proved in Section~\ref{app:dihedral-diff}) we already have $\lambda_\ell \le 27/78 < 0.70$. Assume now $\ell \nmid a$. If $\ell$ has reduced valuation $m = 0$ in both $B$ and $C$ (three $\ell$-adic units), or $m \ge 5$ in $B$, or $m \ge 3$ in $C$, then from Section~\ref{app:dihedral-measured} we already have $\lambda_\ell \le 0.110 < 0.70$. We only need to check $1 \le m \le 4$ in $B$ or $1 \le m \le 2$ in $C$.
+
+Use weight zero for $1 \le m \le 4$ when $\ell \neq 3$, and for $m \in \{1, 2\}$ when $\ell = 3$. Define $(R_0, \sigma) := (r, 1)$ if $\ell \mid B$ and $(R_0, \sigma) := (r^{-1}, -1)$ if $\ell \mid C$. Then $v(R_0) = m/2$ and
+\[
+U^3 = \sigma \frac{1 + R_0}{1 - R_0}, \qquad \sigma \in \{1, -1\}.
+\]
+Since $R_0^2 \in \mathbb{Q}^\times$, by~\cite[Lemma~4.1]{OAI26beal} with compatible brackets we have $v(\partial R_0) \ge m/2 - 1 - v(2)$. Applying its polynomial rule to $(1 - R_0) U^3 = \sigma(1 + R_0)$, where $1 - R_0$ and $U$ are units and $v(U^3 + \sigma) = v(2)$, we have
+\[
+v(\partial U) \ge \min(0, m/2 - 1) - v(3).
+\]
+If $\ell \neq 3$, choose a chart with unit denominator. Substituting $L = (1 - m/2)_+$ into~\eqref{eq:zero-weight}, we have
+\[
+\lambda_\ell \le 0.13075\,m + \frac{5}{13} L \le 0.523 < 0.70 \qquad (1 \le m \le 4).
+\]
+
+If $\ell = 3$, for orders $m \in \{3, 4\}$ in $B$ we use~\cite[Lemma~6.4]{OAI26beal}, where the loss is at most $7/78$ at rate $G_0(4) = 0.12199$ even at order $m = 3$ (with the finite height correction $\delta_v = 1/2$, so $g_v + \delta_v = 1/2 - 7/78$). Raising the rate on $B$ from $0.12199$ to $0.13075$ adds at most $4(0.13075 - 0.12199)$ to the loss, so $\lambda_3 \le 7/78 + 4(0.13075 - 0.12199) < 0.13 < 0.70$. For $m \in \{1, 2\}$, set $h := v(1 - U)$. If $\sigma = -1$, then $h = 0$. If $\sigma = 1$, then $v(U^3 - 1) = m/2 < 3/2$. Since the three cube roots of unity have pairwise distance of valuation $1/2$, all three factors of $U^3 - 1$ have valuation $m/6$, so $h \le m/6$ in either case. The coordinate
+\[
+s_v := \frac{\zeta - \zeta^2 U}{1 - U} = \zeta^2 + \frac{\zeta - \zeta^2}{1 - U}
+\]
+is integral, with $v(s_v - \zeta^2) = 1/2 - h$. Applying the polynomial rule to $(1 - U) s_v = \zeta - \zeta^2 U$ and using the tame bounds $v(\partial \zeta), v(\partial(\zeta^2)) \ge -1/2$, we have
+\[
+v(\partial s_v) \ge \min(-1/2,\; 1/2 - h + m/2 - 2) - h \ge -\frac{4}{3}.
+\]
+Substituting $L = 4/3$ into~\eqref{eq:zero-weight}, we find $\lambda_3 \le 2(0.13075) + 16/39 < 0.70$, proving Proposition~\ref{prop:dihedral-local}. \qed
+
+\section{Local twelfth-root verifications}\label{app:ln-local}
+
+In this appendix we prove Lemmas~\ref{lem:ln-split},~\ref{lem:ln-active}, and~\ref{lem:ln-inactive}, and check the stability margin, the $d = 1$ frame-error absorption~\eqref{eq:ln-S-clean}, and the bounds on $L_2, L_3$ used in Section~\ref{sec:ln-assembly}.
+
+\subsection{Proof of Lemma~\ref{lem:ln-split}}\label{app:ln-split-proof}
+
+Since $r := -\sigma U/D \in \mathbb{Q}^\times$, the field $E = \mathbb{Q}(\zeta_{12}, z)$ is the splitting field over $\mathbb{Q}$ of $(Z^{12} - 1)(Z^{12} - r)$, so $E/\mathbb{Q}$ is Galois. It contains $K = \mathbb{Q}(\zeta_{12})$, so $E$ is totally imaginary, and $d = [E : K]$ divides $12$ since $z^{12} = r \in K^\times$. Thus $k = [E : F] = 2d \le 24$.
+
+Fix a complex embedding $E \subset \mathbb{C}$. For each $\tau \in \operatorname{Gal}(E/K)$, we have $\tau(P_0) = P_0$ and $\tau(z) = \chi(\tau) z$, where $\chi : \operatorname{Gal}(E/K) \hookrightarrow \mu_{12}$ maps isomorphically onto the subgroup $G_0 \le \mu_{12}$ of order $d$. The split ratio of $\tau([L(z)])$ is $\chi(\tau) z$, of modulus $|z| = M^{-1} < 1$. Fix complex conjugation $c_0 \in \operatorname{Gal}(E/F) \setminus \operatorname{Gal}(E/K)$. For each $\tau = c_0 \tau_0$ with $\tau_0 \in \operatorname{Gal}(E/K)$, we have $\tau(P_0) = J_0 P_0$, where $J_0$ swaps the two rows of $P_0$. Thus
+\[
+\tau(L(z)) = (\tau(z), 1) J_0 P_0 = \tau(z)\,(\tau(z)^{-1}, 1) P_0,
+\]
+so its split ratio is $\tau(z)^{-1} = \chi(\tau_0)\,c_0(z)^{-1}$ (using $c_0(\zeta_{12}) = \zeta_{12}^{-1}$), of modulus $|c_0(z)|^{-1} = M > 1$.
+
+Since $M^{-1} \neq M$, the split ratios of $[L(z)]$ and $c_0([L(z)])$ are distinct, so the conjugate rows span $E^2$, proving~(1) and~(2). The multiset of $k = 2d$ split ratios is the union of the two $G_0$-orbits $G_0 \cdot z$ and $G_0 \cdot c_0(z)^{-1}$. If $d \ge 2$, multiplication by a generator $\eta \in G_0 \setminus \{1\}$ is a nontrivial rotation preserving this multiset, so from the matrix formula at the start of the proof of~\cite[Lemma~15.9]{OAI26emw} (prior to stability) we have $\epsilon = 0$. If $d = 1$, by the same formula we bound the off-diagonal moduli by $\epsilon = 2/M < 1/2$, proving~(4).
+
+To prove~(3), we compute the split height from $L(z) = (z, 1) P_0$. At every infinite place, $L(z) P_0^{-1} = (z, 1)$ has Euclidean norm $(1 + |z|^2)^{1/2} = (1 + M^{-2})^{1/2}$. At every finite place $v \mid \ell$ of $E$, since $P_0 \in \mathrm{GL}_2(\mathcal{O}_K)$ is unimodular, the sup norm of $L(z)$ equals $\max(|z|_v, 1)$. By~\eqref{eq:ln-z12} and $\gcd(D, U) = 1$, we have $\log|z|_v = \frac{1}{12} v_\ell(D)\log \ell > 0$ when $\ell \mid D$ and $\log|z|_v \le 0$ otherwise. Summing over all places with $\sum_{v \mid \ell} n_v = 1$, we have~\eqref{eq:ln-hsp}. \qed
+
+\subsection{Proofs of Lemmas~\ref{lem:ln-active} and~\ref{lem:ln-inactive}}\label{app:ln-local-proofs}
+
+As in~\cite[\S 15.4]{OAI26emw}, for a finite place $v \mid \ell$ of $E$, let $F_0$ be the completion of $F$ below $v$, write $V := \nu_v / \log \ell$ (so $V(\ell) = 1$), and set $g_0 := V(\pi) = 1/2$ for $\ell \in \{2, 3\}$ and $g_0 := 1$ for $\ell > 3$. Recall that $K/F$ is unramified at every finite place~\cite[\S 15.2]{OAI26emw}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:ln-active}]
+At an active place $v \mid \ell$, we have $\ell \mid N$ and $\ell \nmid D$, so $1 - N/D \in \mathbb{Z}_\ell^\times$ satisfies $V((1 - N/D) - 1) = m$. Consider $f(Z) = Z^{12} - (1 - N/D) \in \mathbb{Z}_\ell[Z]$ at $Z = 1$. We have $V(f(1)) = m$ and $V(f'(1)) = v_\ell(12)$, which equals $0$ for $\ell > 3$, $1$ for $\ell = 3$, and $2$ for $\ell = 2$. In all three active regimes $m > 2 v_\ell(12)$, so by Hensel's lemma there is a unique root $w \in \mathbb{Z}_\ell^\times \subset F_0^{\mathrm{nr}}$ with $w^{12} = 1 - N/D$ and $V(w - 1) \ge m - v_\ell(12) = c$.
+
+Since $z^{12} = w^{12}$, the ratio $\omega := z/w$ lies in $\mu_{12} \subset K \subset E$, so $z = \omega w \in F_0^{\mathrm{nr}}$ is unramified over $F_0$ and $V(z - \omega) = V(w - 1) \ge c$. Any two distinct twelfth roots of unity $\omega_1, \omega_2 \in \mu_{12}$ satisfy $V(\omega_1 - \omega_2) = 0$ for $\ell > 3$, $V(\omega_1 - \omega_2) \le 1/2$ for $\ell = 3$, and $V(\omega_1 - \omega_2) \le 1$ for $\ell = 2$. In each active case $c > \max_{\omega_1 \neq \omega_2} V(\omega_1 - \omega_2)$ (namely $c \ge 2$ for $\ell \ge 3$ and $c \ge 3$ for $\ell = 2$), so $\omega \in \mu_{12}$ depends only on the place $v$ of $E$ and not on the embedding $E \hookrightarrow \mathbb{C}_\ell$.
+
+Hence a primitive $\mathcal{O}_F$-row $\alpha_v$ representing $[L(\omega)] \in \mathbb{P}^1(F)$ and its completion $(\alpha_v, \beta_v) \in \mathrm{GL}_2(\mathcal{O}_F)$ depend only on $v$. Just as in~\cite[\S 15.4]{OAI26emw}, both $L(\omega)$ and $\alpha_v$ have local sup norm $1$ and $\det\binom{L(z)}{L(\omega)} = -i(z - \omega)$. Writing $L(z) = r(\alpha_v + s \beta_v)$, we have $s \in E \cap F_0^{\mathrm{nr}}$ with $V(s) = V(z - \omega) \ge c$. Since $s$ is integral and unramified over $F_0$, by the final clause of~\cite[Lemma~15.12]{OAI26emw} we have $d_v = d'\log \ell$ with $d' = c - g_0$. We check $q := d'/c$ in all three regimes:
+\begin{align*}
+q &= 1 - \frac{1}{m} \ge \frac{1}{2} \quad (\ell > 3,\; m \ge 2), \qquad
+q = \frac{m - 3/2}{m - 1} \ge \frac{3}{4} \quad (\ell = 3,\; m \ge 3), \\
+q &= \frac{m - 5/2}{m - 2} \ge \frac{5}{6} \quad (\ell = 2,\; m \ge 5).
+\end{align*}
+Choosing $w_v = t_v c_v$, by~\cite[Lemma~15.10]{OAI26emw} we have $c_v \le w_v \le s_* c_v$ and $\Psi_v - w_v \log 2 = c_v J_{1/(1 - q)} \ge c_v J_2 = Y_* c_v$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:ln-inactive}]
+We adapt the denominator computation of~\cite[\S 15.4]{OAI26emw} to~\eqref{eq:ln-z12}. Set $z_0 := z$ if $V(z) \ge 0$ ($\ell \nmid D$) and $z_0 := z^{-1}$ if $V(z) < 0$ ($\ell \mid D$). Since $(z^{-1}, 1) J_0 P_0 = z^{-1} L(z)$ and $P_0 \in \mathrm{GL}_2(\mathcal{O}_K)$ is integral and unramified with unit determinant, the chart ratio $s$ is a fractional linear function of $z_0$ with integral unramified coefficients and unit denominator. By~\cite[Lemma~15.12]{OAI26emw}, any defect bound $\Delta \ge 0$ for $z_0$ transfers to $s$, so $d_v = -\Delta \log \ell$ and $\Psi_v = -R_* \Delta \log \ell$.
+
+Write $z_0^{12} = r_0$, where $r_0 = -\sigma U/D \in \mathbb{Z}_\ell$ if $\ell \nmid D$ and $r_0 = -\sigma D/U \in \mathbb{Z}_\ell$ if $\ell \mid D$. If $\ell > 3$ and $\ell \nmid D U$, then $r_0 \in \mathbb{Z}_\ell^\times$ and $12 z_0^{11}$ is a unit, so $z_0$ is unramified over $\mathbb{Q}_\ell \subset F_0^{\mathrm{nr}}$. Its canonical unramified lift in $A_{F_0}$ has defect $\Delta_\ell = 0$, proving~(1).
+
+In the remaining cases, set $Z := [z_0^\flat] \in A_{F_0}$ (of Gauss valuation $G(Z) = V(z_0)$) and write $z_0 = Z + \xi u_z \pmod{\xi^2}$ in $D_{F_0}$. Since $r_0 \in \mathbb{Z}_\ell \subset \mathcal{O}_{F_0^{\mathrm{nr}}}$, its canonical unramified lift $r_0 \in A_{F_0}$ has Gauss valuation $V(r_0) = 12 V(z_0)$ and maps to its canonical algebraic lift in $D_{F_0}$. Since $\theta(r_0 - Z^{12}) = 0$, we have $r_0 - Z^{12} \in \ker(\theta : A_{F_0} \to \mathcal{O}_{\mathbb{C}_\ell}) = \xi A_{F_0}$ (\cite[Lemma~2.7]{OAI26emw}). Expanding $(Z + \xi u_z)^{12} = r_0 \pmod{\xi^2}$ in $D_{F_0}$, we have
+\begin{equation}\label{eq:ln-theta}
+12 z_0^{11}\,\theta u_z = \theta\!\left(\frac{r_0 - Z^{12}}{\xi}\right).
+\end{equation}
+Both $r_0$ and $Z^{12}$ have Gauss valuation $12 V(z_0)$, so dividing $r_0 - Z^{12} \in \ker \theta$ by $\xi$, we find an integral element of $A_{F_0}$ of Gauss valuation at least $\max(0, 12 V(z_0) - g_0)$ (\cite[Lemmas~2.7 and~15.12]{OAI26emw}). Dividing~\eqref{eq:ln-theta} by $12 z_0^{11}$ (of valuation $v_\ell(12) + 11 V(z_0)$), we have
+\begin{equation}\label{eq:ln-uz}
+V(\theta u_z) \ge \max\bigl(-11 V(z_0),\; V(z_0) - g_0\bigr) - v_\ell(12).
+\end{equation}
+We check~\eqref{eq:ln-uz} case by case:
+\begin{itemize}
+\item For $\ell > 3$ ($g_0 = 1$, $v_\ell(12) = 0$) and $\ell \mid D$, we have $V(z_0) = \kappa_\ell/12 > 0$, so $V(\theta u_z) \ge \kappa_\ell/12 - 1$ and $\Delta_\ell = (1 - \kappa_\ell/12)_+$, proving~(2).
+\item For $\ell > 3$ and $\ell \mid U$, we have $V(z_0) = u_\ell/12 > 0$, so $\Delta_\ell = (1 - u_\ell/12)_+ \le \frac{11}{12} u_\ell$, proving~(3).
+\item For $\ell = 3$ ($g_0 = 1/2$, $v_3(12) = 1$), if $3 \nmid D U$ then $V(z_0) = 0$ and from~\eqref{eq:ln-uz} we have $V(\theta u_z) \ge -1$ ($\Delta_3 \le 1$). If $3 \mid D U$ then $V(z_0) \ge 1/12 > 0$ and from~\eqref{eq:ln-uz} we have $V(\theta u_z) > -3/2$ ($\Delta_3 \le 3/2$), proving~(4).
+\item For $\ell = 2$ ($g_0 = 1/2$, $v_2(12) = 2$), if $2 \nmid D U$ then $V(z_0) = 0$ and from~\eqref{eq:ln-uz} we have $V(\theta u_z) \ge -2$ ($\Delta_2 \le 2$). If $2 \mid D U$ then $V(z_0) \ge 1/12 > 0$ and from~\eqref{eq:ln-uz} we have $V(\theta u_z) > -5/2$ ($\Delta_2 \le 5/2$), proving~(5). \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Stability, frame-error absorption, and bounds at $\ell = 2, 3$}\label{app:ln-stab}
+
+\emph{Stability verification.} Combining~\eqref{eq:ln-W}, $\delta_2 \le 4$, $\delta_3 \le 2$,~\eqref{eq:ln-logN},~\eqref{eq:ln-t}, and $\log P_{>3}(N) \le \log g$ from Lemma~\ref{lem:ln-parity}(1), we have
+\begin{align*}
+W &\ge H - \log g - \log P_{>3}(N) - 4\log 2 - 2\log 3 - 10^{-68} \\
+&\ge t - \log g - 4\log 2 - 2\log 3 - 10^{-68}.
+\end{align*}
+Applying~\cite[Lemma~15.8]{OAI26emw} with $C = s_* = 2/\sqrt{3}$ (using $c_v \le w_v \le s_* c_v$ from Lemma~\ref{lem:ln-active}) together with~\eqref{eq:ln-hsp}, $\log g < 0.05\,t$, $t \ge 160$, and $\frac{1}{2}\log(1 + M^{-2}) < 10^{-11}$, we have
+\[
+\rho \ge \frac{1}{2} W - s_*\!\left(h_{\mathrm{sp}} + \frac{1}{2}\log 2\right)
+\ge \left(\frac{1}{2} - \frac{s_*}{12}\right)(H - \log g) - \frac{1}{2}\log g - 2\log 2 - \log 3 - \frac{s_*}{2}\log 2 - 10^{-10}.
+\]
+Since $\frac{1}{2} - \frac{s_*}{12} = \frac{1}{2} - \frac{1}{6\sqrt{3}} > 0.4037$, $H - \log g \ge t$, and $\frac{1}{2}\log g < 0.025\,t$, we have $\rho > 0.3787\,t - 2.89 > 57.7 > 2.11 > R_*/2$. Thus~\cite[Definition~3.2(ii)]{OAI26emw} holds for every integral representative $\lambda$ of $[L(z)]$, verifying all hypotheses of~\cite[Theorem~3.5 and Lemma~15.9]{OAI26emw}.
+
+\emph{Frame-error absorption for~\eqref{eq:ln-S-clean}.} If $d \ge 2$, then $\epsilon = 0$ by Lemma~\ref{lem:ln-split}(4) and $\log(12 d) \le \log 144$. If $d = 1$, then $\log(12 d) = \log 144 - \log 12$. By~\eqref{eq:ln-W},~\eqref{eq:ln-logN}, and~\eqref{eq:ln-t}, we have $W \le \log N \le H + 10^{-68} < 1.051\,t$, so $\sum_v n_v w_v \le s_* W < 1.051\,s_* t$. Using~\eqref{eq:ln-M} and the decrease of $t e^{-t/12}$ for $t > 12$, we have
+\[
+2\epsilon \sum_{v \text{ finite}} n_v w_v \le \frac{4 s_* W}{M} < 4 s_*(1.051 \times 160)\,e^{-160/12} < 0.0013 < 10.47 < R_* \log 12.
+\]
+From~\eqref{eq:ln-S-upper} and~\eqref{eq:ln-hsp}, we have~\eqref{eq:ln-S-clean} in both cases.
+
+\emph{Bounds on $L_2$ and $L_3$.} Collecting the active-weight deductions $\delta_\ell Q \log \ell$ and inactive defects $\Delta_\ell \log \ell$ at $\ell = 2, 3$ from Lemma~\ref{lem:ln-inactive}(4)--(5) and~\eqref{eq:ln-W}, we have
+\begin{align*}
+L_2 &\le \begin{cases}
+\frac{5}{2}\log 2 < 1.7329 & (m_2 = 0), \\
+(2 + 4Q)\log 2 < 1.966960 & (1 \le m_2 \le 4,\; 2 \nmid D U), \\
+2 Q \log 2 < 0.2904 & (m_2 \ge 5),
+\end{cases} \\
+L_3 &\le \begin{cases}
+\frac{3}{2}\log 3 < 1.647919 & (m_3 = 0), \\
+(1 + 2Q)\log 3 < 1.5588 & (1 \le m_3 \le 2,\; 3 \nmid D U), \\
+Q\log 3 < 0.2301 & (m_3 \ge 3).
+\end{cases}
+\end{align*}
+Thus $L_2 < 1.966960$ and $L_3 < 1.647919$ uniformly, completing the proof. \qed
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness. Additionally, the main results have been verified through multi-kernel machine-checked formalization (Lean 4, Comparator, and nanoda).
+
+\begin{thebibliography}{BBGMOS23}
+
+\bibitem[Bar10]{Bar10}
+C.~F.~Barros, \emph{On the Lebesgue--Nagell equation and related subjects}, Ph.D.\ thesis, University of Warwick, August 2010.
+
+\bibitem[BG15]{BG15}
+M.~A.~Bennett and A.~Ghadermarzi, \emph{Mordell's equation: a classical approach}, LMS J.\ Comput.\ Math.\ \textbf{18} (2015), no.~1, 633--646, doi:10.1112/S1461157015000182.
+
+\bibitem[BG15d]{BG15d}
+M.~A.~Bennett and A.~Ghadermarzi, \emph{Data for Mordell's equation $y^2 = x^3 + k$ ($0 < k \le 10^6$)}, companion dataset to~\cite{BG15}, University of British Columbia, 2015.
+
+\bibitem[BBGMOS23]{BBGMOS23}
+A.~B\'erczes, Y.~Bugeaud, K.~Gy\H{o}ry, J.~Mello, A.~Ostafe, and M.~Sha, \emph{Explicit bounds for the solutions of superelliptic equations over number fields}, arXiv:2310.09704v1, October 15, 2023.
+
+\bibitem[BMS06]{BMS06}
+Y.~Bugeaud, M.~Mignotte, and S.~Siksek, \emph{Classical and modular approaches to exponential Diophantine equations. II. The Lebesgue--Nagell equation}, Compos.\ Math.\ \textbf{142} (2006), no.~1, 31--62, doi:10.1112/S0010437X05001739.
+
+\bibitem[Coh93]{Coh93}
+J.~H.~E.~Cohn, \emph{The diophantine equation $x^2 + C = y^n$}, Acta Arith.\ \textbf{65} (1993), no.~4, 367--381.
+
+\bibitem[Guy04]{Guy04}
+R.~K.~Guy, \emph{Unsolved Problems in Number Theory}, 3rd ed., Problem Books in Mathematics, Springer, New York, 2004.
+
+\bibitem[KP26]{KP26}
+E.~Katz and K.~Pratt, \emph{On the Lebesgue--Nagell equation $x^2 - 2 = y^p$}, Ramanujan J.\ \textbf{69} (2026), no.~3, Paper No.~75, arXiv:2507.12397v3, September 5, 2026.
+
+\bibitem[Lom26]{Lom26}
+D.~Lombardo, \emph{Interpolation determinants and the Lebesgue--Nagell equation $a^2 - D = b^p$}, arXiv:2609.23899v2, December 14, 2026.
+
+\bibitem[OAI26abs]{OAI26abs}
+OpenAI, \emph{Absolute spectral height inequalities on the projective line}, OpenAI Math Release preprint, December 14, 2026.
+
+\bibitem[OAI26beal]{OAI26beal}
+OpenAI, \emph{Beal's conjecture and primes of order three}, OpenAI Math Release preprint, December 14, 2026.
+
+\bibitem[OAI26emw]{OAI26emw}
+OpenAI, \emph{The Erd\H{o}s--Mollin--Walsh conjecture and gaps in powerful progressions}, OpenAI Math Release preprint, December 14, 2026.
+
+\bibitem[Pil36]{Pil36}
+S.~S.~Pillai, \emph{On $a^x - b^y = c$}, J.\ Indian Math.\ Soc.\ (N.S.) \textbf{2} (1936), no.~2, 119--122.
+
+\bibitem[Pil45]{Pil45}
+S.~S.~Pillai, \emph{On the equation $2^x - 3^y = 2^X + 3^Y$}, Bull.\ Calcutta Math.\ Soc.\ \textbf{37} (1945), 15--20.
+
+\bibitem[Sie70]{Sie70}
+W.~Sierpi\'nski, \emph{250 Problems in Elementary Number Theory}, Modern Analytic and Computational Methods in Science and Mathematics, No.~26, American Elsevier Publishing Co., New York, and PWN--Polish Scientific Publishers, Warsaw, 1970.
+
+\bibitem[Sik03]{Sik03}
+S.~Siksek, \emph{On the diophantine equation $x^2 = y^p + 2^k z^p$}, J.\ Th\'eor.\ Nombres Bordeaux \textbf{15} (2003), no.~3, 839--846.
+
+\bibitem[Wal09]{Wal09}
+M.~Waldschmidt, \emph{Perfect powers: Pillai's works and their developments}, hal-00405119, 2009.
+
+\end{thebibliography}
+
+\end{document}

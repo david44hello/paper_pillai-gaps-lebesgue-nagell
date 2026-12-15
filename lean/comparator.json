@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PillaiLebesgueNagell.nv_witnesses_and_arithmetic_sanity",
+    "PillaiLebesgueNagell.t01_prime_reduction_elementary_bounds_and_mod31",
+    "PillaiLebesgueNagell.t02_small_table_12_soundness_and_up_to_100000",
+    "PillaiLebesgueNagell.t03_dihedral_structural_divisibility_and_order5_gain",
+    "PillaiLebesgueNagell.t04_theorem_1_3_dihedral_height_bound",
+    "PillaiLebesgueNagell.t05_twelfth_root_lemmas_4_2_and_algebraic_accounting",
+    "PillaiLebesgueNagell.t06_theorem_1_4_cyclic_twelfth_root_bound",
+    "PillaiLebesgueNagell.t07_theorem_1_2_lebesgue_nagell_100",
+    "PillaiLebesgueNagell.t08_theorem_1_1_pillai_gaps_1_to_14_and_prop_6_3",
+    "PillaiLebesgueNagell.t09_corollary_1_5_effective_pillai"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

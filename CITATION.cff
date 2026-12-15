@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you cite this preprint, formalization, or verifier, please use the metadata below."
+type: article
+title: "Pillai's (1936) Conjecture Proved Without abc; Sierpiński's (1970) Question Settled"
+authors:
+  - family-names: "Goel"
+    given-names: "Dave"
+    orcid: "https://orcid.org/0009-0008-7568-1943"
+date-released: "2026-12-15"
+version: "1.05"
+url: "https://github.com/david44hello/paper_pillai-gaps-lebesgue-nagell"
+keywords:
+  - "Pillai's conjecture"
+  - "Sierpiński's question"
+  - "Lebesgue-Nagell equations"
+  - "exponential Diophantine equations"
+  - "Lean 4 formalization"

@@ -1,0 +1,193 @@
+cube_test hit 60 64 gap 4
+cube_test hit 64 66 gap 2
+cube_test hit 120 125 gap 5
+cube_test hit 125 131 gap 6
+cube_test pair_count 4
+square_test hit 999900 1000000 gap 100
+square_test hit 1000000 1000100 gap 100
+square_test pair_count 2
+small exponent 5 last_base 5 visited 4
+small exponent 7 last_base 3 visited 2
+small exponent 11 last_base 2 visited 1
+small total 7
+small hit 27 32 gap 5
+small hit 125 128 gap 3
+small pair_count 2
+high distinct 7
+small_high pair_count 0
+table hit 1 4 gap 3
+table hit 1 8 gap 7
+table hit 1 9 gap 8
+table hit 4 8 gap 4
+table hit 4 9 gap 5
+table hit 4 16 gap 12
+table hit 8 9 gap 1
+table hit 8 16 gap 8
+table hit 9 16 gap 7
+table hit 16 25 gap 9
+table hit 16 27 gap 11
+table hit 25 27 gap 2
+table hit 25 32 gap 7
+table hit 25 36 gap 11
+table hit 27 32 gap 5
+table hit 27 36 gap 9
+table hit 32 36 gap 4
+table hit 36 49 gap 13
+table hit 121 125 gap 4
+table hit 121 128 gap 7
+table hit 125 128 gap 3
+table hit 216 225 gap 9
+table hit 243 256 gap 13
+table hit 2187 2197 gap 10
+table hit 2197 2209 gap 12
+table hit 3125 3136 gap 11
+table hit 3364 3375 gap 11
+table hit 4900 4913 gap 13
+table hit 32761 32768 gap 7
+table hit 64000 64009 gap 9
+table hit 97336 97344 gap 8
+table pair_count 31
+high distinct 270072
+high pair_count 0
+square exponent 17 last_base 46495515 visited 46495514
+square exponent 19 last_base 7249618 visited 7249617
+square exponent 23 last_base 464747 visited 464746
+square exponent 29 last_base 31238 visited 31237
+square exponent 31 last_base 16021 visited 16020
+square exponent 37 last_base 3333 visited 3332
+square exponent 41 last_base 1510 visited 1509
+square exponent 43 last_base 1074 visited 1073
+square exponent 47 last_base 593 visited 592
+square exponent 53 last_base 287 visited 286
+square exponent 59 last_base 161 visited 160
+square exponent 61 last_base 137 visited 136
+square exponent 67 last_base 88 visited 87
+square exponent 71 last_base 68 visited 67
+square exponent 73 last_base 61 visited 60
+square exponent 79 last_base 44 visited 43
+square exponent 83 last_base 37 visited 36
+square exponent 89 last_base 29 visited 28
+square exponent 97 last_base 22 visited 21
+square exponent 101 last_base 19 visited 18
+square exponent 103 last_base 18 visited 17
+square exponent 107 last_base 16 visited 15
+square exponent 109 last_base 15 visited 14
+square exponent 113 last_base 14 visited 13
+square exponent 127 last_base 10 visited 9
+square exponent 131 last_base 9 visited 8
+square exponent 137 last_base 8 visited 7
+square exponent 139 last_base 8 visited 7
+square exponent 149 last_base 7 visited 6
+square exponent 151 last_base 7 visited 6
+square exponent 157 last_base 6 visited 5
+square exponent 163 last_base 6 visited 5
+square exponent 167 last_base 6 visited 5
+square exponent 173 last_base 5 visited 4
+square exponent 179 last_base 5 visited 4
+square exponent 181 last_base 5 visited 4
+square exponent 191 last_base 4 visited 3
+square exponent 193 last_base 4 visited 3
+square exponent 197 last_base 4 visited 3
+square exponent 199 last_base 4 visited 3
+square exponent 211 last_base 4 visited 3
+square exponent 223 last_base 3 visited 2
+square exponent 227 last_base 3 visited 2
+square exponent 229 last_base 3 visited 2
+square exponent 233 last_base 3 visited 2
+square exponent 239 last_base 3 visited 2
+square exponent 241 last_base 3 visited 2
+square exponent 251 last_base 3 visited 2
+square exponent 257 last_base 3 visited 2
+square exponent 263 last_base 3 visited 2
+square exponent 269 last_base 3 visited 2
+square exponent 271 last_base 3 visited 2
+square exponent 277 last_base 2 visited 1
+square exponent 281 last_base 2 visited 1
+square exponent 283 last_base 2 visited 1
+square exponent 293 last_base 2 visited 1
+square exponent 307 last_base 2 visited 1
+square exponent 311 last_base 2 visited 1
+square exponent 313 last_base 2 visited 1
+square exponent 317 last_base 2 visited 1
+square exponent 331 last_base 2 visited 1
+square exponent 337 last_base 2 visited 1
+square exponent 347 last_base 2 visited 1
+square exponent 349 last_base 2 visited 1
+square exponent 353 last_base 2 visited 1
+square exponent 359 last_base 2 visited 1
+square exponent 367 last_base 2 visited 1
+square exponent 373 last_base 2 visited 1
+square exponent 379 last_base 2 visited 1
+square exponent 383 last_base 2 visited 1
+square exponent 389 last_base 2 visited 1
+square exponent 397 last_base 2 visited 1
+square exponent 401 last_base 2 visited 1
+square exponent 409 last_base 2 visited 1
+square exponent 419 last_base 2 visited 1
+square exponent 421 last_base 2 visited 1
+square exponent 431 last_base 2 visited 1
+square total 54264773
+square hit 131044 131072 gap 28
+square pair_count 1
+cube exponent 7 last_base 262143 visited 262142
+cube exponent 11 last_base 2806 visited 2805
+cube exponent 13 last_base 827 visited 826
+cube exponent 17 last_base 170 visited 169
+cube exponent 19 last_base 99 visited 98
+cube exponent 23 last_base 44 visited 43
+cube exponent 29 last_base 20 visited 19
+cube exponent 31 last_base 16 visited 15
+cube exponent 37 last_base 10 visited 9
+cube exponent 41 last_base 8 visited 7
+cube exponent 43 last_base 7 visited 6
+cube exponent 47 last_base 6 visited 5
+cube exponent 53 last_base 5 visited 4
+cube exponent 59 last_base 4 visited 3
+cube exponent 61 last_base 4 visited 3
+cube exponent 67 last_base 3 visited 2
+cube exponent 71 last_base 3 visited 2
+cube exponent 73 last_base 3 visited 2
+cube exponent 79 last_base 3 visited 2
+cube exponent 83 last_base 2 visited 1
+cube exponent 89 last_base 2 visited 1
+cube exponent 97 last_base 2 visited 1
+cube exponent 101 last_base 2 visited 1
+cube exponent 103 last_base 2 visited 1
+cube exponent 107 last_base 2 visited 1
+cube exponent 109 last_base 2 visited 1
+cube exponent 113 last_base 2 visited 1
+cube total 266170
+cube hit 125 128 gap 3
+cube hit 2187 2197 gap 10
+cube pair_count 2
+fifth delta -14 classes 235462500 tested 660294747 exact 0
+fifth delta -13 classes 141277500 tested 396176757 exact 1
+fifth delta -12 classes 0 tested 0 exact 0
+fifth delta -11 classes 75348000 tested 211294102 exact 0
+fifth delta -10 classes 1236178125 tested 3466545368 exact 1
+fifth delta -9 classes 918303750 tested 2575150977 exact 2
+fifth delta -8 classes 226044000 tested 633881920 exact 1
+fifth delta -7 classes 211916250 tested 594263051 exact 0
+fifth delta -6 classes 188370000 tested 528236799 exact 0
+fifth delta -5 classes 282555000 tested 792352821 exact 1
+fifth delta -4 classes 155405250 tested 435794116 exact 0
+fifth delta -3 classes 301392000 tested 845177278 exact 0
+fifth delta -2 classes 452088000 tested 1267764923 exact 1
+fifth delta -1 classes 602784000 tested 1690354030 exact 1
+fifth delta 1 classes 602784000 tested 1690353333 exact 2
+fifth delta 2 classes 452088000 tested 1267764370 exact 1
+fifth delta 3 classes 301392000 tested 845176286 exact 1
+fifth delta 4 classes 155405250 tested 435793833 exact 0
+fifth delta 5 classes 282555000 tested 792353771 exact 0
+fifth delta 6 classes 188370000 tested 528236038 exact 0
+fifth delta 7 classes 211916250 tested 594266925 exact 0
+fifth delta 8 classes 226044000 tested 633882413 exact 1
+fifth delta 9 classes 918303750 tested 2575146139 exact 1
+fifth delta 10 classes 1236178125 tested 3466544642 exact 2
+fifth delta 11 classes 75348000 tested 211294741 exact 0
+fifth delta 12 classes 0 tested 0 exact 0
+fifth delta 13 classes 141277500 tested 396175313 exact 0
+fifth delta 14 classes 235462500 tested 660293406 exact 0
+fifth hit 27 32 gap 5
+fifth pair_count 1
+PASS --verify

@@ -1,0 +1,13 @@
+Preprint manuscript and figures (paper/pillai_lebesgue_nagell_156_v1.05_dd62cb58.pdf,
+paper/pillai_lebesgue_nagell_156_v1.05.tex, paper/figures/fig1_pillai_gaps.pdf,
+paper/figures/fig2_exponent_map.pdf, paper/figures/fig3_lebesgue_nagell.pdf):
+All rights reserved.
+Copyright (c) 2026 Dave Goel.
+No permission is granted to redistribute, modify, or create derivative works
+without prior written permission of the author, except as permitted by the
+hosting platform's public preprint terms.
+
+Lean 4 formalization, Lake Comparator files, and C++/GMP verifier
+(lean/, pillai_cert_156.cpp, pillai_cert_156_output.txt):
+Copyright (C) Dave Goel 2026–now.
+Licensed under the Apache License, Version 2.0. See lean/LICENSE for the full text.

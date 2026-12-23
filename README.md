@@ -1,41 +1,27 @@
 # Pillai's (1936) Conjecture Proved Without abc; Sierpiński's (1970) Question Settled
 
-Preprint manuscript (`v1.05`), companion Lean 4 (`v4.35.0`) + Mathlib (`v4.35.0`) formalization, and exact multiple-precision C++/GMP verifier for:
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/SOJPR.RCNCA  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25564610  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25245096  
+**Hexagon:** https://hexagonmath.org/2612.02411  
 
-> **Dave Goel** (ORCID [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943)), *Pillai's (1936) Conjecture Proved Without abc; Sierpiński's (1970) Question Settled* (December 15, 2026).
+## Abstract
 
----
+We prove Pillai's 1936 conjecture effectively without abc, obtaining explicit polynomial-size bounds in the gap k outside four low-exponent square cases and classifying all fourteen gaps 1 <= k <= 14. We settle Sierpiński's 1970 question by showing that 6 is the smallest positive integer not a difference of two proper powers (m^e, integers m, e >= 2), and 14 is the second; 3^3 - 5^2 = 2, 2^7 - 5^3 = 3, and 13^3 - 3^7 = 10 are unique at gaps 2, 3, and 10. For distinct powers with odd prime exponents p >= 5, q >= 3 and integers x, y >= 2 without coprimality, max(x^p, y^q) < 2^89 |x^p - y^q|^43. For integer solutions of x^2 - D = y^p (y >= 2, D != 0, prime p >= 13), p log y < 21.44 log |D| + 160, closing all 26 open prime intervals in Barros's tables for 1 <= D <= 100.
 
-## Preprint (`paper/`)
+## Repository Contents
 
-- [`paper/pillai_lebesgue_nagell_156_v1.05_dd62cb58.pdf`](paper/pillai_lebesgue_nagell_156_v1.05_dd62cb58.pdf) — Preprint PDF (`v1.05`, `23` pages: `14`-page main body + `9`-page Appendices A–D).
-- [`paper/pillai_lebesgue_nagell_156_v1.05.tex`](paper/pillai_lebesgue_nagell_156_v1.05.tex) — Clean public LaTeX source (compiles directly with `paper/figures/`).
-- [`paper/figures/`](paper/figures/) — Figures 1–3 (`fig1_pillai_gaps.pdf`, `fig2_exponent_map.pdf`, `fig3_lebesgue_nagell.pdf`).
+- `paper/pillai_lebesgue_nagell_156_v2.pdf` — Frozen `v2` manuscript PDF (23 pages).
+- `paper/pillai_lebesgue_nagell_156_v2.tex` — Public LaTeX source for `v2` (with `paper/figures/`).
+- `lean/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (pinned at tag [`v1.05`](https://github.com/david44hello/paper_pillai-gaps-lebesgue-nagell/tree/v1.05/lean), Apache License 2.0).
+- `pillai_cert_156.cpp`, `pillai_cert_156_output.txt` — Exact C++17/GMP verifier and recorded transcript for the four bounded searches (Appendix A).
+- Earlier release: tag [`v1.05`](https://github.com/david44hello/paper_pillai-gaps-lebesgue-nagell/tree/v1.05).
 
----
+## Lean 4 Verification
 
-## Lean 4 Formalization (`lean/`) & C++/GMP Verifier
-
-The Lean 4 library (`PillaiLebesgueNagell`, `4,510` lines across `10` top-level targets checked with `lake comparator` using `nanoda 0.4.32`) builds with **zero `sorry`**, **zero custom axioms** (only Lean's three standard axioms `propext`, `Classical.choice`, `Quot.sound`), and **zero warnings** (the intentional challenge placeholders live solely in `lean/comparator/Challenge.lean`):
-
-- **Unconditionally Proved (`5/10` targets):**
-  - `nv_witnesses_and_arithmetic_sanity` — exact cardinalities (`28` proper-power pairs / `31` with unit `1` in Table 1, `25` square-present pairs in Proposition B.1, `26` Barros shifts), arithmetic checks, and constant positivity.
-  - `t01_prime_reduction_elementary_bounds_and_mod31` — Section 2 prime-exponent reduction, cube-vs-cube and square-vs-square bounds, unit pairs `{(1,4), (1,8), (1,9)}`, `ZMod 31` obstruction `z⁵ ± 12 ≠ t³`, and exact extraction of `(|x|, y, p) = (362, 2, 17)` from `(131044, 131072)` *(note: in Lean this extraction uses direct monotonicity/injectivity rather than the paper's factorization proof)*.
-  - `t02_small_table_12_soundness_and_up_to_100000` — soundness of Table 1 and exact completeness for all `u < v ≤ 100,000` with `v − u ≤ 14` (Appendix A), including gaps `6` and `14` empty and gaps `2` and `10` unique.
-  - `t03_dihedral_structural_divisibility_and_order5_gain` — Section 3 / Appendix C dihedral structural divisibility, cubic root bound, order-5 gain inequality, and coprimality-removal prime-order bound.
-  - `t05_twelfth_root_lemmas_4_2_and_algebraic_accounting` — Section 4 / Appendix D twelfth-root coprimality and divisibility (`Lemma 4.1`), exact constant accounting, prime-by-prime summation, and stability/frame-error absorption.
-- **Formally Reduced to Explicit Typed Hypotheses (`5/10` targets):**
-  - `t04_theorem_1_3_dihedral_height_bound` (`DihedralLocalComparison`) — Theorem 1.3 (`M < 2⁸⁹ A⁴³` for all `x, y ≥ 2` and odd primes `p ≥ 5, q ≥ 3` with `xᵖ ≠ y^q`, plus the small-gap `1 ≤ A ≤ 14` cutoffs `2²¹⁵` [general `p ≥ 5, q ≥ 3`], `2¹²⁶` [`p ≥ 7, q ≥ 3`], `2⁹⁰` [`p ≥ 5, q ≥ 5`], and noncoprime `gcd(x, y) > 1` cutoffs `2¹³⁶` [`p ≥ 5, q = 3`] and `2⁸⁰` [`p ≥ 7, q = 3`]).
-  - `t06_theorem_1_4_cyclic_twelfth_root_bound` (`EMWTwelfthRootInequality`) — Theorem 1.4 (`p log y < 21.44 log |D| + 160` and `|D| ≤ 100, p ≥ 17` cutoffs).
-  - `t07_theorem_1_2_lebesgue_nagell_100` (`EMWTwelfthRootInequality` + `CertSearch4_SquareVsGe17`) — Theorem 1.2 (two-sided Lebesgue–Nagell through `|A| ≤ 100` and uniform closure of all `26` Barros shifts).
-  - `t08_theorem_1_1_pillai_gaps_1_to_14_and_prop_6_3` (`DihedralLocalComparison`, `EMWTwelfthRootInequality`, `CertSearch1`–`4`, `BMS06Classification`, `BarrosLowExponentClassification`) — Proposition B.1 and Theorem 1.1 (`28` proper-power pairs, `31` with unit `1`, Sierpiński's gap-6 and gap-14 question settled).
-  - `t09_corollary_1_5_effective_pillai` (`DihedralLocalComparison`, `EMWTwelfthRootInequality`, `BBGMOS23SuperellipticBound`) — Corollary 1.5 (polynomial-size effective Pillai bounds without `abc` and finiteness at every `k ≥ 1`).
-- **Multiple-Precision Computer Certificate (`pillai_cert_156.cpp` & `pillai_cert_156_output.txt`):**
-  - Exact C++17/GMP verification of the four bounded searches (`CertSearch1`–`4`, Appendix A), independently replayed with byte-identical output (`SHA-256: 7b2c3a16bbd11c82847a10d374e5023aeee90dca56b2f28d1f3ea4c2b11ea7ad`).
-
-> **Historical numbering note (`v1.05` vs. preserved Lean archive):** The Lean files under `lean/` are preserved verbatim as verified against an earlier section layout. In `v1.05`, **Table 1**, **Lemmas 4.1–4.4**, **Appendix A**, **Appendix B** (`Proposition B.1`, `Remark B.2`), **Appendix C**, and **Appendix D** correspond respectively to `Table (1.2)`, `Lemmas 4.2–4.5`, `Section 5`, `Section 6` (`Proposition 6.3`, `Remark 6.2`), `Section 3` local estimates, and `Section 4` local verifications in the preserved Lean identifiers and `lean/CLAIM_MAP.tsv` / `lean/README.md`.
-
----
+Lean 4 source: https://github.com/david44hello/paper_pillai-gaps-lebesgue-nagell/tree/v1.05/lean (checked with `lake comparator` using `nanoda` 0.4.32). 5 of 10 checked statements are proved unconditionally (exact table cardinalities and arithmetic sanity checks, prime-exponent reduction, cube-vs-cube and square-vs-square bounds, mod-31 obstruction, and extraction of 362 squared versus 2 to the 17 in Section 2, soundness and completeness of Table 1 through 100000 in Appendix A, dihedral structural divisibility and order-5 gain in Section 3 and Appendix C, and twelfth-root coprimality, divisibility, constant accounting, and stability steps in Section 4 and Appendix D), and 5 (Theorems 1.3, 1.4, 1.2, 1.1 with Proposition B.1, and Corollary 1.5) are proved from global spectral comparisons, low-exponent classifications, and superelliptic bounds cited from OpenAI, 2026, Bugeaud, Mignotte, and Siksek, 2006, Barros, 2010, Bennett and Ghadermarzi, 2015, and Berczes, Bugeaud, Gyory, Mello, Ostafe, and Sha, 2023 together with unformalized local estimates and computer-search completeness established in this paper: dihedral local penalties in Proposition 3.1 and Appendix C, twelfth-root local estimates in Lemmas 4.2–4.4 and Appendix D, and the four bounded C++/GMP searches in Appendix A, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). The spectral comparison proofs, the local penalty and twelfth-root analytic estimates of Appendices C–D, machine-checked verification of the C++/GMP bounded searches in Appendix A, and the unconditional statements of Theorems 1.1–1.4, Proposition B.1, and Corollary 1.5 are not formalized as stated.
 
 ## How to Verify
 

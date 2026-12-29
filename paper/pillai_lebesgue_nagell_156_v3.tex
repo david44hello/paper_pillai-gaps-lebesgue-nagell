@@ -6,7 +6,7 @@
 \usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
 
 \hypersetup{
-  pdftitle={Pillai's (1936) Conjecture Proved Without abc; Sierpinski's (1970) Question Settled},
+  pdftitle={Pillai's (1936) Conjecture Proven Without abc; Sierpinski's (1970) Question Settled},
   pdfauthor={Dave Goel}
 }
 
@@ -23,7 +23,7 @@
 
 \numberwithin{equation}{section}
 
-\title[Pillai's Conjecture Without abc and Gaps 1--14]{Pillai's (1936) Conjecture Proved Without abc; \mbox{Sierpi\'nski's (1970)} Question Settled}
+\title[Pillai's Conjecture Without abc and Gaps 1--14]{Pillai's (1936) Conjecture Proven Without abc; \mbox{Sierpi\'nski's (1970)} Question Settled}
 \author{Dave Goel}
 \subjclass[2020]{Primary 11D61; Secondary 11D25, 11G50, 11Y50}
 \keywords{Pillai's conjecture, Catalan's conjecture, Sierpi\'nski's problem, Lebesgue--Nagell equation, spectral projective approximation, height bounds}
@@ -33,6 +33,7 @@
 \begin{document}
 
 \maketitle
+\thispagestyle{empty}
 
 \begin{center}
 \vspace{-1.2\baselineskip}
@@ -48,10 +49,12 @@ We prove Pillai's 1936 conjecture effectively without $abc$, obtaining explicit 
 {\renewcommand{\footnotesize}{\fontsize{5.8}{6.6}\selectfont}
 \footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_pillai-gaps-lebesgue-nagell/tree/main/timestamps}{timestamp proofs} on GitHub):
 \leftmargini=2\labelsep\begin{itemize}\raggedright
-\item \textbf{2026-12-15, 15:44 UTC} --- v1.05: \href{https://doi.org/10.5281/zenodo.25245097}{doi:10.5281/zenodo.25245097} (latest \href{https://doi.org/10.5281/zenodo.25245096}{25245096}) $\cdot$ \href{https://github.com/david44hello/paper_pillai-gaps-lebesgue-nagell/tree/v1.05}{GitHub v1.05} $\cdot$ \href{https://hexagonmath.org/2612.02411}{Hexagon 2612.02411}
-\item \textbf{2026-12-23, 11:45 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25564610}{doi:10.5281/zenodo.25564610} $\cdot$ \href{https://github.com/david44hello/paper_pillai-gaps-lebesgue-nagell/tree/v2}{GitHub v2}
+\item \textbf{2026-12-15, 15:44 UTC} --- This paper, v1.05: \href{https://doi.org/10.5281/zenodo.25245097}{doi:10.5281/zenodo.25245097} (latest \href{https://doi.org/10.5281/zenodo.25245096}{25245096}) $\cdot$ \href{https://github.com/david44hello/paper_pillai-gaps-lebesgue-nagell/tree/v1.05}{GitHub v1.05} $\cdot$ \href{https://hexagonmath.org/2612.02411}{Hexagon 2612.02411}
+\item \textbf{2026-12-23, 11:51 UTC} --- This paper, v2: \href{https://doi.org/10.5281/zenodo.25564610}{doi:10.5281/zenodo.25564610} $\cdot$ \href{https://github.com/david44hello/paper_pillai-gaps-lebesgue-nagell/tree/v2}{GitHub v2}
+\item \textbf{2026-12-29, 13:52 UTC} --- T.~Tladi, \href{https://hexagonmath.org/2612.11317}{Hexagon 2612.11317} (cites v2) $\cdot$ \href{https://github.com/Alt-Mizt/two-sided-chebyshev-cover}{GitHub}
+\item \textbf{2026-12-29, 21:55 UTC} --- This paper, v3: \href{https://doi.org/10.5281/zenodo.25769888}{doi:10.5281/zenodo.25769888} $\cdot$ \href{https://github.com/david44hello/paper_pillai-gaps-lebesgue-nagell/tree/v3}{GitHub v3}
 \end{itemize}}
-\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_pillai-gaps-lebesgue-nagell/tree/v1.05/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 5 of 10 checked statements are proved unconditionally (exact table cardinalities and arithmetic sanity checks, prime-exponent reduction, cube-vs-cube and square-vs-square bounds, mod-31 obstruction, and extraction of 362 squared versus 2 to the 17 in~Section~2, soundness and completeness of~Table~1 through 100000 in~Appendix~A, dihedral structural divisibility and order-5 gain in~Section~3 and~Appendix~C, and twelfth-root coprimality, divisibility, constant accounting, and stability steps in~Section~4 and~Appendix~D), and 5 (Theorems~1.3, 1.4, 1.2, 1.1 with~Proposition~B.1, and~Corollary~1.5) are proved from global spectral comparisons, low-exponent classifications, and superelliptic bounds cited from~\cite{OAI26beal}, \cite{OAI26emw}, \cite{BMS06}, \cite{Bar10}, \cite{BG15}, \cite{BG15d}, and~\cite{BBGMOS23} together with unformalized local estimates and computer-search completeness established in this paper: dihedral local penalties in~Proposition~3.1 and~Appendix~C, twelfth-root local estimates in~Lemmas~4.2--4.4 and~Appendix~D, and the four bounded C++/GMP searches in~Appendix~A, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). The spectral comparison proofs, the local penalty and twelfth-root analytic estimates of~Appendices~C--D, machine-checked verification of the C++/GMP bounded searches in~Appendix~A, and the unconditional statements of~Theorems~1.1--1.4, Proposition~B.1, and~Corollary~1.5 are not formalized as stated.}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_pillai-gaps-lebesgue-nagell/tree/main/lean}}
 }
 \setcounter{footnote}{2}
 
@@ -184,6 +187,10 @@ For two odd powers $x^p$ and $y^q$ with $p \ge 5$, $q \ge 3$, and $A = |x^p - y^
 For the Lebesgue--Nagell equation $x^2 = y^p + A$ with $p \ge 13$, we divide by $g = \gcd(y^p, |A|)$ to form a pairwise coprime relation $N = D + \sigma U$ with $g N = x^2$. We attach the cyclic twelfth-root Kummer point $z^{12} = -\sigma U/D = 1 - N/D$ over $\mathbb{Q}(\zeta_{12})$ and apply the spectral inequality of~\cite{OAI26emw}. Two arithmetic facts work together here. First, since $g N = x^2$ is a square, every prime $\ell > 3$ dividing $N$ either has $v_\ell(N) \ge 2$ (an \emph{active} place $\ell$ where by Hensel's lemma we have a positive gain $Q = 1 - \sqrt{5/8} \approx 0.2094 > 1/6$ beating the split-height cost $H/6$) or has $v_\ell(N) = 1$, in which case $\ell \mid g$. Second, at every prime $\ell > 3$ dividing $D$ away from $g$, we have $v_\ell(D) = v_\ell(y^p) \ge p \ge 13 > 12$, so the twelfth-root inactive defect $(1 - v_\ell(D)/12)_+$ vanishes. Every remaining loss is bounded by a multiple of $\log |A|$ plus a small constant at $\ell \in \{2, 3\}$.
 
 We organize the paper as follows. In Section~\ref{sec:reduction} we fix notation and partition~\eqref{eq:pillai} into prime-exponent regimes. In Sections~\ref{sec:dihedral} and~\ref{sec:ln} we state the imported spectral inequalities, record the local prime bounds, and assemble the proofs of Theorems~\ref{thm:dihedral} and~\ref{thm:ln-bound}. In Section~\ref{sec:main-proofs} we deduce Theorems~\ref{thm:ln100} and~\ref{thm:pillai14} and Corollary~\ref{cor:pillai-eff}, and in Section~\ref{sec:discussion} we discuss remaining bottlenecks and open problems. In Appendices~\ref{app:verify}--\ref{app:ln-local} we give the finite-search specifications, square-present casework, and $\ell$-adic local proofs.
+
+\subsection*{Subsequent work}
+
+Fourteen days after this paper appeared publicly on Zenodo, Tladi~\cite{Tla26} posted a preprint citing it that also proves effective finiteness for Pillai's conjecture; the full public chronology, with dated Zenodo and GitHub links and cryptographic timestamp proofs, stands in Footnote~1 on page~1. Our initial release classifies all fourteen Pillai gaps, settles Sierpi\'nski's question, and closes all twenty-six open Barros intervals, whereas Tladi covers only gaps two through five and three Lebesgue--Nagell shifts alongside separate Diophantine families. Specifically, both papers prove effective finiteness for $x^a - y^b = k$ without assuming $abc$ and obtain polynomial dihedral bounds for odd exponents using $w = 21/20$ at order~$5$. Our first version establishes tighter bounds in both shared regimes without a valuation threshold: $\max(x^p, y^q) < 2^{89} k^{43}$ for odd primes (versus $e^{114.80} k^{44.37}$ for $\max(a, b) \ge V(k) + 5$ in~\cite[Theorem~3(i)]{Tla26}) and $y^p < e^{160} |A|^{21.44}$ for $p \ge 13$ via~\cite{OAI26emw} (versus $e^{467.70} k^{190.17}$ for odd exponent $\ge V(k) + 7$ in~\cite[Theorem~3(ii)]{Tla26}). It also classifies all gaps $1 \le k \le 14$ (settling $k = 6, 14$ and uniqueness at $k = 10$) and closes all $26$ open intervals in~\cite[Tables~1.1--1.2]{Bar10} for $1 \le D \le 100$. On the other hand, Tladi introduces a degree-$4$ Chebyshev cover lowering the square threshold to $n \ge 7$, and proves results outside our scope on $S$-unit and $4$-full Lebesgue--Nagell~\cite[Theorem~2]{Tla26}, generalized Pillai $A x^n - B y^m = C$~\cite[Theorem~3(iv)]{Tla26}, Sun's conjectures $x^n \pm n = y^m$~\cite[Theorem~4(c)]{Tla26}, and exponent-$2$ Fermat--Catalan equations $x^p \pm y^q = z^2$~\cite[Theorem~5]{Tla26}.
 
 \section{Notation and prime-exponent reduction}\label{sec:reduction}
 
@@ -911,6 +918,9 @@ W.~Sierpi\'nski, \emph{250 Problems in Elementary Number Theory}, Modern Analyti
 
 \bibitem[Sik03]{Sik03}
 S.~Siksek, \emph{On the diophantine equation $x^2 = y^p + 2^k z^p$}, J.\ Th\'eor.\ Nombres Bordeaux \textbf{15} (2003), no.~3, 839--846.
+
+\bibitem[Tla26]{Tla26}
+T.~Tladi, \emph{A two-sided rational Chebyshev cover: exponent-$2$ Fermat--Catalan equations, effective Pillai's conjecture, universal $S$-unit Lebesgue--Nagell bounds, and explicit classifications}, preprint, December 29, 2026; \href{https://hexagonmath.org/2612.11317}{hexagon:2612.11317} $\cdot$ \href{https://doi.org/10.5281/zenodo.25757674}{doi:10.5281/zenodo.25757674}
 
 \bibitem[Wal09]{Wal09}
 M.~Waldschmidt, \emph{Perfect powers: Pillai's works and their developments}, hal-00405119, 2009.
